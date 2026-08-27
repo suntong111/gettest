@@ -1,0 +1,26 @@
+{
+  "appName": "vdm-reproduced",
+  "serverScheme": "http",
+  "serverIp": "0.0.0.0",
+  "serverPort": 16662,
+  "logPath": "logs/server.log",
+  "logSize": 5000000,
+  "logBackup": 10,
+  "live": {
+    "httpFlvAddr": "0.0.0.0:16663",
+    "pull": "http://127.0.0.1:16663"
+  },
+  "data": {
+    "voiceDir": "data/voice",
+    "metadataFile": "data/voicefiles.json"
+  },
+  "limits": {
+    "uploadMaxBytes": 8388608,
+    "websocketMaxFrameBytes": 2097152
+  },
+  "hardware": {
+    "hikvisionSdkPath": "/opt/webmims/vdm-server-reproduced/lib/hikvision",
+    "hikvisionSdkPort": 8000,
+    "ffmpegPath": "/usr/bin/ffmpeg"
+  }
+}

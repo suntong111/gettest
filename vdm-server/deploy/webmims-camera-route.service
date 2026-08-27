@@ -1,0 +1,16 @@
+[Unit]
+Description=Select the mirrored WSL source address for the WebMIMS camera network
+Wants=network-online.target
+After=network-online.target
+Before=webmims-vdm-reproduced.service
+
+[Service]
+Type=oneshot
+Environment=CAMERA_SUBNET=192.168.100.0/24
+Environment=CAMERA_PREFIX=192.168.100.
+Environment=CAMERA_INTERFACE=eth0
+ExecStart=/usr/local/sbin/webmims-camera-route
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target webmims-vdm-reproduced.service

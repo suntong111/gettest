@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>不规则区域绘制工具</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        opacity: 0.9;
+        font-size: 14px;
+      }
+
+      .controls {
+        padding: 20px 30px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+      }
+
+      .btn-warning {
+        background: #ffc107;
+        color: #333;
+      }
+
+      .btn-warning:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .alert {
+        padding: 15px 30px;
+        margin: 20px 30px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .alert-info {
+        background: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+      }
+
+      .alert h4 {
+        margin-bottom: 10px;
+        font-size: 16px;
+      }
+
+      .alert ol {
+        margin-left: 20px;
+        margin-top: 10px;
+      }
+
+      .alert ol li {
+        margin: 5px 0;
+      }
+
+      .green-text {
+        color: #32cd32;
+        font-weight: bold;
+      }
+
+      .draw-area {
+        margin: 20px 30px;
+        height: 500px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #drawCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: crosshair;
+      }
+
+      .info-panel {
+        padding: 20px 30px 30px;
+      }
+
+      .info-panel h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+        color: #333;
+      }
+
+      .data-display {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+        max-height: 200px;
+        overflow: auto;
+        white-space: pre;
+        color: #333;
+      }
+
+      .click-info {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e7f3ff;
+        border-radius: 6px;
+        border: 1px solid #b3d9ff;
+      }
+
+      .click-info p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #004085;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        border-left: 4px solid #667eea;
+      }
+
+      .stat-card .label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 5px;
+      }
+
+      .stat-card .value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎨 不规则区域绘制工具</h1>
+        <p>使用 SVG 技术实现的交互式多边形绘制</p>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-danger" onclick="app.reset()">🔄 重置</button>
+        <button
+          class="btn btn-success"
+          onclick="app.save()"
+          id="saveBtn"
+          disabled
+        >
+          💾 保存区域
+        </button>
+        <button
+          class="btn btn-warning"
+          onclick="app.load()"
+          id="loadBtn"
+          disabled
+        >
+          📂 加载区域
+        </button>
+        <button class="btn btn-primary" onclick="app.exportJSON()">
+          📥 导出 JSON
+        </button>
+        <button
+          class="btn btn-primary"
+          onclick="app.undo()"
+          id="undoBtn"
+          disabled
+        >
+          ↩️ 撤销
+        </button>
+      </div>
+
+      <div id="alertContainer">
+        <div class="alert alert-info" id="drawingAlert">
+          <h4>📝 绘制提示</h4>
+          <ol>
+            <li>在画布上依次点击创建多边形的顶点</li>
+            <li>
+              第一个点会显示为<span class="green-text">绿色</span
+              >，表示可以通过点击它来闭合区域
+            </li>
+            <li>至少需要 3 个点才能闭合区域</li>
+            <li>点击第一个点或靠近第一个点的区域即可闭合多边形</li>
+            <li>鼠标移动时会显示引导虚线</li>
+          </ol>
+        </div>
+        <div class="alert alert-success hidden" id="closedAlert">
+          <h4>✅ 区域已闭合</h4>
+          <p>点击蓝色区域可以触发点击事件，查看下方统计信息。</p>
+        </div>
+      </div>
+
+      <div class="draw-area">
+        <svg id="drawCanvas"></svg>
+      </div>
+
+      <div class="info-panel">
+        <h3>📊 当前区域数据（比例值 0-1）：</h3>
+        <div class="data-display" id="dataDisplay">[]</div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="label">顶点数量</div>
+            <div class="value" id="pointCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">区域状态</div>
+            <div class="value" id="areaStatus">未开始</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">点击次数</div>
+            <div class="value" id="clickCount">0</div>
+          </div>
+        </div>
+
+        <div class="click-info hidden" id="clickInfo">
+          <h3>🖱️ 区域点击事件：</h3>
+          <p>点击次数：<strong id="areaClickCount">0</strong></p>
+          <p>最后点击时间：<strong id="lastClickTime">-</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const app = {
+        svg: null,
+        points: [],
+        isClosed: false,
+        savedArea: null,
+        mousePos: null,
+        containerWidth: 0,
+        containerHeight: 0,
+        areaClickCount: 0,
+
+        // 配置
+        config: {
+          pointRadius: 8,
+          closeThreshold: 15,
+          pointColor: '#2196F3',
+          firstPointColor: '#32cd32',
+          bgColor: 'rgba(33, 150, 243, 0.2)',
+          strokeWidth: 2
+        },
+
+        init() {
+          this.svg = document.getElementById('drawCanvas')
+          this.updateSize()
+          this.bindEvents()
+          this.updateUI()
+        },
+
+        updateSize() {
+          const container = this.svg.parentElement
+          this.containerWidth = container.clientWidth
+          this.containerHeight = container.clientHeight
+          this.svg.setAttribute('width', this.containerWidth)
+          this.svg.setAttribute('height', this.containerHeight)
+        },
+
+        bindEvents() {
+          this.svg.addEventListener('click', (e) => this.handleClick(e))
+          this.svg.addEventListener('mousemove', (e) => this.handleMouseMove(e))
+          this.svg.addEventListener('mouseleave', () => this.handleMouseLeave())
+          window.addEventListener('resize', () => {
+            this.updateSize()
+            this.redraw()
+          })
+        },
+
+        handleClick(e) {
+          if (this.isClosed) {
+            // 检查是否点击在多边形内
+            if (this.isPointInPolygon(this.getSvgPoint(e))) {
+              this.handleAreaClick()
+            }
+            return
+          }
+
+          const point = this.getSvgPoint(e)
+
+          // 检查是否点击第一个点（闭合）
+          if (this.points.length > 2) {
+            const firstPoint = this.points[0]
+            const distance = this.getDistance(point, firstPoint)
+
+            if (distance < this.config.closeThreshold) {
+              this.closePolygon()
+              return
+            }
+          }
+
+          // 添加新点
+          this.points.push(point)
+          this.redraw()
+          this.updateUI()
+        },
+
+        handleMouseMove(e) {
+          if (this.isClosed || this.points.length === 0) {
+            this.mousePos = null
+            this.redraw()
+            return
+          }
+
+          this.mousePos = this.getSvgPoint(e)
+          this.redraw()
+        },
+
+        handleMouseLeave() {
+          this.mousePos = null
+          this.redraw()
+        },
+
+        handleAreaClick() {
+          this.areaClickCount++
+          document.getElementById('areaClickCount').textContent =
+            this.areaClickCount
+          document.getElementById('lastClickTime').textContent =
+            new Date().toLocaleString()
+          document.getElementById('clickInfo').classList.remove('hidden')
+          document.getElementById('clickCount').textContent =
+            this.areaClickCount
+
+          // 动画效果
+          const polygon = this.svg.querySelector('polygon')
+          if (polygon) {
+            polygon.style.fill = 'rgba(33, 150, 243, 0.5)'
+            setTimeout(() => {
+              polygon.style.fill = this.config.bgColor
+            }, 200)
+          }
+        },
+
+        getSvgPoint(e) {
+          const rect = this.svg.getBoundingClientRect()
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+          }
+        },
+
+        getDistance(p1, p2) {
+          return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2))
+        },
+
+        isPointInPolygon(point) {
+          if (this.points.length < 3) return false
+
+          let inside = false
+          for (
+            let i = 0, j = this.points.length - 1;
+            i < this.points.length;
+            j = i++
+          ) {
+            const xi = this.points[i].x,
+              yi = this.points[i].y
+            const xj = this.points[j].x,
+              yj = this.points[j].y
+
+            const intersect =
+              yi > point.y !== yj > point.y &&
+              point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi
+            if (intersect) inside = !inside
+          }
+          return inside
+        },
+
+        redraw() {
+          // 清空 SVG
+          this.svg.innerHTML = ''
+
+          if (this.points.length === 0) return
+
+          // 绘制多边形或折线
+          if (this.isClosed) {
+            this.drawPolygon()
+          } else {
+            this.drawPolyline()
+            this.drawGuideLine()
+          }
+
+          // 绘制控制点
+          this.drawPoints()
+        },
+
+        drawPolygon() {
+          const polygon = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'polygon'
+          )
+          polygon.setAttribute('points', this.getPointsString())
+          polygon.setAttribute('fill', this.config.bgColor)
+          polygon.setAttribute('stroke', this.config.pointColor)
+          polygon.setAttribute('stroke-width', this.config.strokeWidth)
+          polygon.style.cursor = 'pointer'
+          polygon.style.transition = 'fill 0.2s'
+          this.svg.appendChild(polygon)
+        },
+
+        drawPolyline() {
+          if (this.points.length < 2) return
+
+          const polyline = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'polyline'
+          )
+          polyline.setAttribute('points', this.getPointsString())
+          polyline.setAttribute('fill', 'none')
+          polyline.setAttribute('stroke', this.config.pointColor)
+          polyline.setAttribute('stroke-width', this.config.strokeWidth)
+          this.svg.appendChild(polyline)
+        },
+
+        drawGuideLine() {
+          if (!this.mousePos || this.points.length === 0) return
+
+          const lastPoint = this.points[this.points.length - 1]
+          const line = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'line'
+          )
+          line.setAttribute('x1', lastPoint.x)
+          line.setAttribute('y1', lastPoint.y)
+          line.setAttribute('x2', this.mousePos.x)
+          line.setAttribute('y2', this.mousePos.y)
+          line.setAttribute('stroke', this.config.pointColor)
+          line.setAttribute('stroke-width', '1')
+          line.setAttribute('stroke-dasharray', '5,5')
+          line.setAttribute('opacity', '0.5')
+          this.svg.appendChild(line)
+        },
+
+        drawPoints() {
+          this.points.forEach((point, index) => {
+            const circle = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              'circle'
+            )
+            circle.setAttribute('cx', point.x)
+            circle.setAttribute('cy', point.y)
+            circle.setAttribute('r', this.config.pointRadius)
+
+            const isFirstPoint =
+              index === 0 && this.points.length > 2 && !this.isClosed
+            circle.setAttribute(
+              'fill',
+              isFirstPoint
+                ? this.config.firstPointColor
+                : this.config.pointColor
+            )
+
+            if (isFirstPoint) {
+              circle.setAttribute('stroke', 'white')
+              circle.setAttribute('stroke-width', '2')
+              circle.style.cursor = 'pointer'
+            }
+
+            circle.style.transition = 'transform 0.2s'
+            circle.addEventListener('mouseenter', function () {
+              this.style.transform = `scale(1.3)`
+              this.style.transformOrigin = `${point.x}px ${point.y}px`
+            })
+            circle.addEventListener('mouseleave', function () {
+              this.style.transform = 'scale(1)'
+            })
+
+            this.svg.appendChild(circle)
+          })
+        },
+
+        getPointsString() {
+          return this.points.map((p) => `${p.x},${p.y}`).join(' ')
+        },
+
+        closePolygon() {
+          if (this.points.length < 3) return
+          this.isClosed = true
+          this.mousePos = null
+          this.redraw()
+          this.updateUI()
+        },
+
+        reset() {
+          this.points = []
+          this.isClosed = false
+          this.mousePos = null
+          this.areaClickCount = 0
+          this.redraw()
+          this.updateUI()
+        },
+
+        undo() {
+          if (this.isClosed || this.points.length === 0) return
+          this.points.pop()
+          this.redraw()
+          this.updateUI()
+        },
+
+        save() {
+          if (this.isClosed && this.points.length >= 3) {
+            this.savedArea = this.pxToRate(
+              JSON.parse(JSON.stringify(this.points))
+            )
+            alert('✅ 区域已保存到内存！')
+            this.updateUI()
+          }
+        },
+
+        load() {
+          if (this.savedArea) {
+            this.points = this.rateToPx(
+              JSON.parse(JSON.stringify(this.savedArea))
+            )
+            this.isClosed = true
+            this.areaClickCount = 0
+            this.redraw()
+            this.updateUI()
+            alert('✅ 已加载保存的区域！')
+          }
+        },
+
+        exportJSON() {
+          const data = this.pxToRate(this.points)
+          const json = JSON.stringify(data, null, 2)
+
+          // 创建下载
+          const blob = new Blob([json], { type: 'application/json' })
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `polygon-area-${Date.now()}.json`
+          a.click()
+          URL.revokeObjectURL(url)
+        },
+
+        pxToRate(points) {
+          return points.map((p) => ({
+            x: Math.floor((p.x / this.containerWidth) * 100) / 100,
+            y: Math.floor((p.y / this.containerHeight) * 100) / 100
+          }))
+        },
+
+        rateToPx(points) {
+          return points.map((p) => ({
+            x: p.x * this.containerWidth,
+            y: p.y * this.containerHeight
+          }))
+        },
+
+        updateUI() {
+          // 更新数据显示
+          const data = this.pxToRate(this.points)
+          document.getElementById('dataDisplay').textContent = JSON.stringify(
+            data,
+            null,
+            2
+          )
+
+          // 更新统计
+          document.getElementById('pointCount').textContent = this.points.length
+          document.getElementById('areaStatus').textContent = this.isClosed
+            ? '已闭合 ✅'
+            : this.points.length === 0
+            ? '未开始'
+            : '绘制中 ✏️'
+
+          // 更新按钮状态
+          document.getElementById('saveBtn').disabled = !this.isClosed
+          document.getElementById('loadBtn').disabled = !this.savedArea
+          document.getElementById('undoBtn').disabled =
+            this.isClosed || this.points.length === 0
+
+          // 更新提示信息
+          const drawingAlert = document.getElementById('drawingAlert')
+          const closedAlert = document.getElementById('closedAlert')
+
+          if (this.isClosed) {
+            drawingAlert.classList.add('hidden')
+            closedAlert.classList.remove('hidden')
+          } else {
+            drawingAlert.classList.remove('hidden')
+            closedAlert.classList.add('hidden')
+            document.getElementById('clickInfo').classList.add('hidden')
+          }
+        }
+      }
+
+      // 初始化
+      window.addEventListener('DOMContentLoaded', () => {
+        app.init()
+      })
+    </script>
+  </body>
+</html>

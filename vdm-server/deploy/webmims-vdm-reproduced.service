@@ -1,0 +1,17 @@
+[Unit]
+Description=WebMIMS reproduced VDM server (parallel verification)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/webmims/vdm-server-reproduced
+Environment=VDM_CONFIG=config/server.json
+Environment=VDM_HIKVISION_SDK_PATH=/opt/webmims/vdm-server-reproduced/lib/hikvision
+Environment=LD_LIBRARY_PATH=/opt/webmims/vdm-server-reproduced/lib/hikvision:/opt/webmims/vdm-server-reproduced/lib/hikvision/HCNetSDKCom
+ExecStart=/opt/webmims/vdm-server-reproduced/bin/vdm-server
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

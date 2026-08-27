@@ -1,0 +1,29 @@
+# 该文件应部署在前端已写死的 192.168.1.186 主机上；不能在其他 IP 主机上代替生效。
+# 证书路径沿用该主机现有 WebMims HTTPS 配置，不在此示例中伪造。
+
+server {
+    listen 28087 ssl;
+    server_name 192.168.1.186;
+
+    ssl_certificate     /path/to/existing/fullchain.pem;
+    ssl_certificate_key /path/to/existing/private.key;
+
+    location /vdm/ {
+        proxy_pass http://127.0.0.1:16662;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+
+server {
+    listen 81;
+    server_name 192.168.1.186;
+
+    location /ws {
+        proxy_pass http://127.0.0.1:16662/ws;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+    }
+}

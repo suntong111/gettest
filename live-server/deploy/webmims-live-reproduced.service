@@ -1,0 +1,15 @@
+[Unit]
+Description=WebMIMS reproduced live server (parallel verification)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/webmims/live-server-reproduced
+Environment=LIVE_SERVER_CONFIG=config/server.conf
+ExecStart=/opt/webmims/live-server-reproduced/bin/live-server
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+[req]
+distinguished_name = subject
+x509_extensions = extensions
+prompt = no
+
+[subject]
+CN = webmims-media.local
+
+[extensions]
+subjectAltName = @alt_names
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+basicConstraints = critical, CA:false
+
+[alt_names]
+DNS.1 = localhost
+DNS.2 = webmims-media.local
+IP.1 = 127.0.0.1
+IP.2 = 172.28.161.22
+

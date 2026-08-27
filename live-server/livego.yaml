@@ -1,0 +1,12 @@
+# 同源协议栈兼容配置；监听地址仍以 config/server.conf 为唯一来源。
+rtmp_noauth: true
+read_timeout: 10
+write_timeout: 10
+gop_num: 1
+flv_archive: false
+server:
+  - appname: live
+    live: true
+    hls: true
+    flv: true
+    api: false

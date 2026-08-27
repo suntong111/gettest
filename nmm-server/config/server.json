@@ -1,0 +1,14 @@
+{
+  "appName": "nmm-reproduced",
+  "serverIp": "0.0.0.0",
+  "serverPort": 16666,
+  "logPath": "logs/server.log",
+  "dataDir": "data",
+  "uploadMaxBytes": 8388608,
+  "monitor": {
+    "enabled": false,
+    "intervalSeconds": 10,
+    "pingTimeoutSeconds": 1,
+    "mysqlDsn": "root:biliver@12345!@tcp(127.0.0.1:3306)/webmimsdb?charset=utf8mb4&parseTime=true"
+  }
+}

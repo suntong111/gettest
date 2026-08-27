@@ -1,0 +1,32 @@
+{
+  "appName": "vms",
+  "serverScheme": "http",
+  "serverIp": "0.0.0.0",
+  "serverPort": 6633,
+  "logPath": "logs/vms-server.log",
+  "logSize": 5000000,
+  "logBackup": 10,
+  "paas": {
+    "push": "127.0.0.1:10000",
+    "pushLan": "127.0.0.1:10000",
+    "pull": "https://127.0.0.1:28088",
+    "pullLan": "https://127.0.0.1:28088",
+    "stat": "http://127.0.0.1:10003/stat/livestat"
+  },
+  "gb28181": {
+    "internalIp": "127.0.0.1",
+    "publicIp": "127.0.0.1",
+    "rtpPortBegin": 20000,
+    "rtpPortEnd": 30000
+  },
+  "codec": {
+    "binary": "./bin/codec",
+    "deviceFile": "config/devices.json",
+    "startupGrace": "500ms",
+    "publishTimeout": "8s",
+    "allowRequestSource": false
+  },
+  "security": {
+    "requireSubjectSaas": true
+  }
+}

@@ -1,0 +1,10 @@
+*.log
+.env
+.docx-review/
+.gocache/
+.gopath/
+.firecrawl/
+.npm-cache/
+.vendor-inspection/
+.cache/
+bin/

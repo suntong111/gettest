@@ -1,0 +1,6 @@
+/vms-reproduced.exe
+/vms.stdout.log
+/vms.stderr.log
+/logs/
+/bin/codec
+/config/devices.local.json

@@ -5,6 +5,7 @@ set -euo pipefail
 SOURCE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALL_DIR="/opt/webmims/vdm-server-reproduced"
 SERVICE_FILE="/etc/systemd/system/webmims-vdm-reproduced.service"
+SERVICE_OVERRIDE_DIR="/etc/systemd/system/webmims-vdm-reproduced.service.d"
 SDK_SOURCE="${HIKVISION_SDK_SOURCE:-}"
 
 if [[ -z "$SDK_SOURCE" ]]; then
@@ -25,11 +26,16 @@ install -d -m 0755 \
   "$INSTALL_DIR/config" \
   "$INSTALL_DIR/data/voice" \
 	"$INSTALL_DIR/lib/hikvision" \
+  "$INSTALL_DIR/scripts" \
+  "$SERVICE_OVERRIDE_DIR" \
   "$INSTALL_DIR/logs"
 install -m 0755 "$SOURCE_DIR/bin/vdm-server-linux-amd64" "$INSTALL_DIR/bin/vdm-server"
 install -m 0644 "$SOURCE_DIR/config/server.json" "$INSTALL_DIR/config/server.json"
 cp -a "$SDK_LIB_DIR/." "$INSTALL_DIR/lib/hikvision/"
 install -m 0644 "$SOURCE_DIR/deploy/webmims-vdm-reproduced.service" "$SERVICE_FILE"
+install -m 0755 "$SOURCE_DIR/deploy/repair-mirrored-routes.sh" "$INSTALL_DIR/scripts/repair-mirrored-routes.sh"
+install -m 0644 "$SOURCE_DIR/deploy/webmims-vdm-reproduced-mirrored-routes.conf" \
+  "$SERVICE_OVERRIDE_DIR/10-mirrored-routes.conf"
 systemctl daemon-reload
 systemctl enable webmims-vdm-reproduced.service
 systemctl restart webmims-vdm-reproduced.service

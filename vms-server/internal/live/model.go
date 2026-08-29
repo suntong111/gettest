@@ -1,4 +1,4 @@
-// Package live 实现原VMS公开的/live控制协议和codec任务生命周期。
+// Package live 实现原VMS公开的/live控制协议和ZLMediaKit会话生命周期。
 package live
 
 import (
@@ -16,9 +16,8 @@ var (
 	ErrAnalysisNotFound = errors.New("analysis model not found")
 	ErrSessionConflict  = errors.New("live session conflict")
 	ErrSessionNotFound  = errors.New("live session not found")
-	ErrCodecUnavailable = errors.New("codec unavailable")
-	ErrCodecStart       = errors.New("codec start failed")
-	ErrPublisherTimeout = errors.New("media publisher timeout")
+	ErrMediaUnavailable = errors.New("media controller unavailable")
+	ErrMediaStart       = errors.New("media session start failed")
 )
 
 // Identifier 同时兼容原Swagger数字deviceId和实际数据库字符串deviceId。
@@ -146,12 +145,14 @@ func (r LiveRequest) SessionKey(aiModel string) string {
 
 // LiveResponse 与webMims最终返回给Vue的三个播放字段保持一致。
 type LiveResponse struct {
-	URL     string `json:"url"`
-	HTTPFLV string `json:"httpFlv"`
-	HLS     string `json:"hls"`
+	URL           string `json:"url"`
+	HTTPFLV       string `json:"httpFlv"`
+	HLS           string `json:"hls"`
+	InputRTSPURL  string `json:"inputRtspUrl,omitempty"`
+	OutputRTSPURL string `json:"outputRtspUrl,omitempty"`
 }
 
-// AnalysisRequest 是从原二进制Analysis字段和codec -aimodel参数恢复的分析请求，Analysis填写受控模型名称。
+// AnalysisRequest 保持原公开字段；Analysis填写受控模型名称。
 type AnalysisRequest struct {
 	LiveRequest
 	Analysis string `json:"analysis"`

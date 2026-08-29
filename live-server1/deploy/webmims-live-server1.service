@@ -1,6 +1,7 @@
 [Unit]
-Description=WebMims live-server1 (ZLMediaKit native RTSP)
-After=network-online.target
+Description=WebMims live-server1 compatibility controller
+After=network-online.target webmims-live-server1-zlm.service
+Requires=webmims-live-server1-zlm.service
 Wants=network-online.target
 
 [Service]
@@ -8,7 +9,9 @@ Type=simple
 User=webmims-zlm
 Group=webmims-zlm
 WorkingDirectory=/var/lib/webmims/live-server1
-ExecStart=/opt/webmims/live-server1/bin/MediaServer -s /opt/webmims/live-server1/bin/default.pem -c /etc/webmims/live-server1/config.ini -l 0
+Environment=LIVE_SERVER1_CONFIG=/etc/webmims/live-server1/server.conf
+EnvironmentFile=-/etc/webmims/live-server1/runtime.env
+ExecStart=/opt/webmims/live-server1/bin/live_main
 Restart=on-failure
 RestartSec=3
 LimitNOFILE=1048576
@@ -20,4 +23,3 @@ ReadWritePaths=/var/lib/webmims/live-server1
 
 [Install]
 WantedBy=multi-user.target
-

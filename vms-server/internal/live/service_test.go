@@ -34,7 +34,7 @@ func (r staticResolver) ResolveAnalysis(_ context.Context, name string) (string,
 	return model, nil
 }
 
-// fakeLauncher 记录启动参数，验证业务层没有真正执行codec。
+// fakeLauncher 记录启动参数，验证业务层无需连接真实媒体服务。
 type fakeLauncher struct {
 	mu        sync.Mutex
 	specs     []StartSpec
@@ -51,7 +51,7 @@ func (l *fakeLauncher) Start(spec StartSpec) (Process, error) {
 	return process, nil
 }
 
-// fakeProcess 模拟长时间运行的codec进程。
+// fakeProcess 模拟长时间运行的媒体会话。
 type fakeProcess struct {
 	done chan error
 	once sync.Once
@@ -90,7 +90,7 @@ func TestOpenLiveAndClose(t *testing.T) {
 	if _, err := service.OpenLive(context.Background(), request); err != nil {
 		t.Fatal(err)
 	}
-	if len(launcher.specs) != 1 || launcher.specs[0].OutputURL != expectedRTMP {
+	if len(launcher.specs) != 1 || launcher.specs[0].StreamName != request.StreamName() {
 		t.Fatalf("idempotent open must start one process: %#v", launcher.specs)
 	}
 	if err := service.CloseLive(request); err != nil {
@@ -131,7 +131,7 @@ func TestOpenVideoRejectsIncompleteRequest(t *testing.T) {
 	}
 }
 
-// TestOpenAnalysis 验证分析模型被传入独立codec启动参数而不是伪造成功。
+// TestOpenAnalysis 验证分析模型被传入独立媒体会话而不是伪造成功。
 func TestOpenAnalysis(t *testing.T) {
 	launcher := &fakeLauncher{}
 	service := NewService(testConfig(), staticResolver{source: "rtsp://camera/sub", models: map[string]string{"helmet": "/models/helmet.cfg"}}, launcher, zap.NewNop())

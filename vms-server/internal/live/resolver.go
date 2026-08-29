@@ -12,12 +12,12 @@ import (
 	"sync"
 )
 
-// SourceResolver 把现场deviceId、通道和码流映射为codec输入地址。
+// SourceResolver 把现场deviceId、通道和码流映射为媒体源地址。
 type SourceResolver interface {
 	Resolve(ctx context.Context, request LiveRequest) (string, error)
 }
 
-// AnalysisResolver 把API中的受控模型名称映射为codec可读取的本地模型配置。
+// AnalysisResolver 把API中的受控模型名称映射为AI端可读取的本地模型配置。
 type AnalysisResolver interface {
 	ResolveAnalysis(ctx context.Context, name string) (string, error)
 }

@@ -22,7 +22,7 @@ func NewHandler(service *Service, log *zap.Logger) *Handler {
 	return &Handler{service: service, log: log}
 }
 
-// OpenLive 处理POST /vms/live并仅在codec成功启动后返回播放地址。
+// OpenLive 处理POST /vms/live并仅在媒体会话成功启动后返回播放地址。
 func (h *Handler) OpenLive(c *gin.Context) {
 	started := time.Now()
 	var request LiveRequest
@@ -56,7 +56,7 @@ func (h *Handler) OpenVideo(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-// CloseLive 处理DELETE /vms/live并停止对应codec进程。
+// CloseLive 处理DELETE /vms/live并停止对应媒体会话。
 func (h *Handler) CloseLive(c *gin.Context) {
 	started := time.Now()
 	request, err := bindDeleteRequest(c)
@@ -92,7 +92,7 @@ func (h *Handler) CloseVideo(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{})
 }
 
-// OpenAnalysis 处理POST /vms/analysis并启动带-aimodel参数的codec。
+// OpenAnalysis 处理POST /vms/analysis并返回AI使用的RTSP地址。
 func (h *Handler) OpenAnalysis(c *gin.Context) {
 	started := time.Now()
 	var request AnalysisRequest
@@ -172,12 +172,10 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, ErrorResponse{Code: "vmsSessionNotFound", Msg: "视频任务不存在"})
 	case errors.Is(err, ErrSessionConflict):
 		c.JSON(http.StatusConflict, ErrorResponse{Code: "vmsSessionConflict", Msg: "视频任务冲突"})
-	case errors.Is(err, ErrCodecUnavailable):
-		c.JSON(http.StatusServiceUnavailable, ErrorResponse{Code: "vmsCodecUnavailable", Msg: "codec执行器不可用"})
-	case errors.Is(err, ErrCodecStart):
-		c.JSON(http.StatusBadGateway, ErrorResponse{Code: "vmsCodecStartFailed", Msg: "codec启动失败"})
-	case errors.Is(err, ErrPublisherTimeout):
-		c.JSON(http.StatusBadGateway, ErrorResponse{Code: "vmsPublisherTimeout", Msg: "媒体流发布超时"})
+	case errors.Is(err, ErrMediaUnavailable):
+		c.JSON(http.StatusServiceUnavailable, ErrorResponse{Code: "vmsCodecUnavailable", Msg: "媒体控制器不可用"})
+	case errors.Is(err, ErrMediaStart):
+		c.JSON(http.StatusBadGateway, ErrorResponse{Code: "vmsCodecStartFailed", Msg: "媒体会话启动失败"})
 	default:
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Code: "vmsInternalError", Msg: "VMS内部错误"})
 	}

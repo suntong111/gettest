@@ -1,0 +1,24 @@
+[Unit]
+Description=WebMims live-server1 ZLMediaKit media core
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=webmims-zlm
+Group=webmims-zlm
+WorkingDirectory=/var/lib/webmims/live-server1
+ExecStart=/opt/webmims/live-server1/bin/MediaServer -s /opt/webmims/live-server1/bin/default.pem -c /etc/webmims/live-server1/config.ini -l 0
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=1048576
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/webmims/live-server1 /opt/webmims/live-server1/bin/log
+
+[Install]
+WantedBy=multi-user.target

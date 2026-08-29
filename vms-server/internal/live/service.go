@@ -11,7 +11,7 @@ import (
 	"webmims-vms/internal/config"
 )
 
-// Session 保存一个运行中的普通点播或AI分析codec任务。
+// Session 保存一个运行中的普通点播或AI分析媒体会话。
 type Session struct {
 	Key       string
 	Request   LiveRequest
@@ -32,24 +32,19 @@ type SessionInfo struct {
 	Analysis  bool   `json:"analysis"`
 }
 
-// Service 编排源地址解析、播放地址生成和codec进程生命周期。
+// Service 编排源地址解析、播放地址生成和媒体会话生命周期。
 type Service struct {
 	cfg      config.Config
 	resolver SourceResolver
 	launcher Launcher
-	verifier PublisherVerifier
 	log      *zap.Logger
 	mu       sync.RWMutex
 	sessions map[string]*Session
 }
 
 // NewService 创建独立VMS业务服务。
-func NewService(cfg config.Config, resolver SourceResolver, launcher Launcher, log *zap.Logger, verifiers ...PublisherVerifier) *Service {
-	var verifier PublisherVerifier
-	if len(verifiers) > 0 {
-		verifier = verifiers[0]
-	}
-	return &Service{cfg: cfg, resolver: resolver, launcher: launcher, verifier: verifier, log: log, sessions: make(map[string]*Session)}
+func NewService(cfg config.Config, resolver SourceResolver, launcher Launcher, log *zap.Logger) *Service {
+	return &Service{cfg: cfg, resolver: resolver, launcher: launcher, log: log, sessions: make(map[string]*Session)}
 }
 
 // OpenLive 启动或幂等复用普通点播任务。
@@ -68,7 +63,7 @@ func (s *Service) OpenVideo(ctx context.Context, request LiveRequest) (LiveRespo
 	return s.open(ctx, request, "")
 }
 
-// OpenAnalysis 按原codec -aimodel证据启动AI分析任务。
+// OpenAnalysis 启动由ZLMediaKit提供RTSP输入输出地址的AI分析任务。
 func (s *Service) OpenAnalysis(ctx context.Context, request AnalysisRequest) (LiveResponse, error) {
 	if strings.TrimSpace(request.Analysis) == "" {
 		return LiveResponse{}, ErrInvalidParameter
@@ -87,7 +82,7 @@ func (s *Service) OpenAnalysis(ctx context.Context, request AnalysisRequest) (Li
 	return s.open(ctx, request.LiveRequest, modelPath)
 }
 
-// open 校验请求、解析真实输入并启动一个受管理的codec进程。
+// open 校验请求、解析真实输入并启动一个受管理的媒体会话。
 func (s *Service) open(ctx context.Context, request LiveRequest, aiModel string) (LiveResponse, error) {
 	key := request.SessionKey(aiModel)
 	s.mu.RLock()
@@ -100,19 +95,16 @@ func (s *Service) open(ctx context.Context, request LiveRequest, aiModel string)
 	if err != nil {
 		return LiveResponse{}, err
 	}
-	response, outputURL, err := s.buildAddresses(request)
+	response, err := s.buildAddresses(request)
 	if err != nil {
 		return LiveResponse{}, err
 	}
-	process, err := s.launcher.Start(StartSpec{SessionKey: key, Identity: request.Identity(), StreamName: request.StreamName(), SourceURL: sourceURL, OutputURL: outputURL, AIModel: aiModel})
+	process, err := s.launcher.Start(StartSpec{SessionKey: key, Identity: request.Identity(), StreamName: request.StreamName(), SourceURL: sourceURL, AIModel: aiModel})
 	if err != nil {
 		return LiveResponse{}, err
 	}
-	if s.verifier != nil {
-		if err := s.verifier.WaitPublished(ctx, request.StreamName()); err != nil {
-			_ = process.Stop()
-			return LiveResponse{}, err
-		}
+	if provider, ok := process.(MediaURLProvider); ok && aiModel != "" {
+		response.InputRTSPURL, response.OutputRTSPURL = provider.MediaURLs()
 	}
 	session := &Session{Key: key, Request: request, AIModel: aiModel, SourceURL: sourceURL, Response: response, Process: process}
 	s.mu.Lock()
@@ -154,7 +146,7 @@ func (s *Service) CloseAnalysis(request AnalysisRequest) error {
 	return s.close(request.LiveRequest, modelPath)
 }
 
-// close 从会话表移除任务并幂等停止外部codec。
+// close 从会话表移除任务并幂等停止ZLMediaKit拉流代理。
 func (s *Service) close(request LiveRequest, aiModel string) error {
 	if err := request.Normalize(); err != nil {
 		return err
@@ -175,7 +167,7 @@ func (s *Service) closeNormalized(request LiveRequest, aiModel string) error {
 		return ErrSessionNotFound
 	}
 	if err := session.Process.Stop(); err != nil {
-		return fmt.Errorf("stop codec: %w", err)
+		return fmt.Errorf("stop media session: %w", err)
 	}
 	return nil
 }
@@ -191,7 +183,7 @@ func (s *Service) ListSessions() []SessionInfo {
 	return result
 }
 
-// StopAll 在服务退出时停止全部codec子进程。
+// StopAll 在服务退出时停止全部媒体会话。
 func (s *Service) StopAll() {
 	s.mu.Lock()
 	sessions := s.sessions
@@ -199,12 +191,12 @@ func (s *Service) StopAll() {
 	s.mu.Unlock()
 	for _, session := range sessions {
 		if err := session.Process.Stop(); err != nil {
-			s.log.Error("stop codec during shutdown failed", zap.String("session_key", session.Key), zap.Error(err))
+			s.log.Error("stop media session during shutdown failed", zap.String("session_key", session.Key), zap.Error(err))
 		}
 	}
 }
 
-// removeWhenExited 清理自行退出的codec任务，避免状态表保留假在线会话。
+// removeWhenExited 清理自行退出的媒体会话，避免状态表保留假在线会话。
 func (s *Service) removeWhenExited(session *Session) {
 	err, ok := <-session.Process.Done()
 	s.mu.Lock()
@@ -213,12 +205,12 @@ func (s *Service) removeWhenExited(session *Session) {
 	}
 	s.mu.Unlock()
 	if ok && err != nil {
-		s.log.Error("codec process exited", zap.String("session_key", session.Key), zap.String("stream_name", session.Request.StreamName()), zap.Error(err))
+		s.log.Error("media session exited", zap.String("session_key", session.Key), zap.String("stream_name", session.Request.StreamName()), zap.Error(err))
 	}
 }
 
 // buildAddresses 按原push/pull及live/{stream}规则生成推流和播放地址。
-func (s *Service) buildAddresses(request LiveRequest) (LiveResponse, string, error) {
+func (s *Service) buildAddresses(request LiveRequest) (LiveResponse, error) {
 	pushBase, pullBase := s.cfg.PaaS.Push, s.cfg.PaaS.Pull
 	if request.PushModel == "lan" {
 		pushBase, pullBase = s.cfg.PaaS.PushLAN, s.cfg.PaaS.PullLAN
@@ -226,17 +218,17 @@ func (s *Service) buildAddresses(request LiveRequest) (LiveResponse, string, err
 	pushBase = ensureScheme(pushBase, "rtmp")
 	pullBase = ensureScheme(pullBase, "https")
 	if _, err := url.ParseRequestURI(pushBase); err != nil {
-		return LiveResponse{}, "", ErrInvalidParameter
+		return LiveResponse{}, ErrInvalidParameter
 	}
 	if _, err := url.ParseRequestURI(pullBase); err != nil {
-		return LiveResponse{}, "", ErrInvalidParameter
+		return LiveResponse{}, ErrInvalidParameter
 	}
 	streamPath := "/live/" + request.StreamName()
 	return LiveResponse{
 		URL:     strings.TrimRight(pushBase, "/") + streamPath,
 		HTTPFLV: strings.TrimRight(pullBase, "/") + streamPath + ".flv",
 		HLS:     strings.TrimRight(pullBase, "/") + streamPath + ".m3u8",
-	}, strings.TrimRight(pushBase, "/") + streamPath, nil
+	}, nil
 }
 
 // ensureScheme 兼容原server.conf中没有协议头的push地址。

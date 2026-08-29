@@ -94,5 +94,8 @@ func TestRouterVideo(t *testing.T) {
 	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `"url":"rtmp://127.0.0.1:10000/live/sub-lan--camera-1"`) {
 		t.Fatalf("unexpected video response: status=%d body=%s", response.Code, response.Body.String())
 	}
+	if strings.Contains(response.Body.String(), "inputRtspUrl") || strings.Contains(response.Body.String(), "outputRtspUrl") {
+		t.Fatalf("ordinary video response must keep the existing three-field contract: %s", response.Body.String())
+	}
 	service.StopAll()
 }

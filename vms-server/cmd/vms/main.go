@@ -16,7 +16,7 @@ import (
 	"webmims-vms/internal/server"
 )
 
-// main 装配独立VMS控制服务，并在退出时回收全部codec进程。
+// main 装配独立VMS控制服务，并在退出时回收全部媒体会话。
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
@@ -27,15 +27,14 @@ func main() {
 		panic(err)
 	}
 	defer log.Sync()
-	resolver, err := live.NewFileResolver(cfg.Codec.DeviceFile, cfg.Codec.AllowRequestSource)
+	resolver, err := live.NewFileResolver(cfg.Source.DeviceFile, cfg.Source.AllowRequestSource)
 	if err != nil {
 		log.Fatal("device source resolver initialization failed", zap.Error(err))
 	}
-	startupGrace, _ := cfg.CodecStartupGrace()
-	publishTimeout, _ := cfg.CodecPublishTimeout()
-	launcher := live.NewCommandLauncher(cfg.Codec.Binary, startupGrace, log)
-	verifier := live.NewHTTPPublisherVerifier(cfg.PaaS.Stat, publishTimeout)
-	service := live.NewService(cfg, resolver, launcher, log, verifier)
+	mediaTimeout, _ := cfg.MediaTimeout()
+	launcher := live.NewZLMediaKitLauncher(cfg.Media.ControlBase, mediaTimeout)
+	log.Info("vms media backend selected", zap.String("backend", "zlmediakit"))
+	service := live.NewService(cfg, resolver, launcher, log)
 	handler := live.NewHandler(service, log)
 	router := server.NewRouter(handler, service, log, cfg.Security.RequireSubjectSaas)
 	httpServer := &http.Server{Addr: cfg.Address(), Handler: router, ReadHeaderTimeout: 5 * time.Second}

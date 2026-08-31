@@ -1,0 +1,7 @@
+./handler.go
+./logic.go
+./model.go
+./photo.go
+./repository.go
+./logic_test.go
+./photo_test.go

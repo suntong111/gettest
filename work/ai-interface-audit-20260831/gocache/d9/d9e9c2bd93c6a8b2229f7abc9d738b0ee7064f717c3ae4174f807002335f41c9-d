@@ -1,0 +1,6 @@
+# test log
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestFilePhotoStorage374541719\001
+open C:\Users\admin\AppData\Local\Temp\TestFilePhotoStorage374541719\001\.capture-6344829
+open C:\Users\admin\AppData\Local\Temp\TestFilePhotoStorage374541719\001\0cd567dd892b9403e910cb8ae11f7b26.jpg
+open C:\Users\admin\AppData\Local\Temp

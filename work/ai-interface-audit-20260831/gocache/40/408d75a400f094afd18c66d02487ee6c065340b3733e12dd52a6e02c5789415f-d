@@ -1,0 +1,9 @@
+./amf.go
+./const.go
+./decoder_amf0.go
+./decoder_amf3.go
+./decoder_amf3_external.go
+./encoder_amf0.go
+./encoder_amf3.go
+./metadata.go
+./util.go

@@ -155,3 +155,110 @@ The requested AuxiliaryCommand is not supported.
 6. `live-server1`、ZLM、VMS、视频接口及媒体 Nginx 本次全部不修改；
 7. 真机动作测试前单独记录型号、能力、命令映射和现场授权。
 
+## 10. 2026-08-29 实施记录
+
+### 10.1 本次实际修改边界
+
+本批次已按确认开始实施，但根据 173-2 的真实能力结果，没有把未验证的 HCNetSDK 雨刷/灯光命令强行下发到设备：
+
+- 前端 `webconfigurationproject-main/**` 未修改；
+- `/webMims/auxiliary` 请求字段仍为 `{uuid,cmd}`，成功响应仍为 `{}`；
+- 增加 ONVIF PTZ Node 辅助命令能力发现；
+- 保留原版 `Device.SendAuxiliaryCommand` 兼容路径；
+- 摄像机明确返回 `AuxiliaryDataNotSupported` 时，不再归并成通用 502，而是返回 HTTP 422 和明确中文原因；
+- 未修改 VMS、`live-server1`、ZLMediaKit、Nginx、数据库和 Ubuntu 服务；
+- 本批次未修改 VDM/HCNetSDK。原因是 173-2 已明确报告不支持当前 ONVIF AuxiliaryData，同时尚未确认设备具有物理雨刷、可控补光灯及对应 SDK 语义；不能在没有型号/能力证据时猜测并执行厂家命令。
+
+### 10.2 实际修改的代码
+
+| 文件 | 实际修改 |
+| --- | --- |
+| `internal/ptz/model.go` | 新增 `ErrAuxiliaryUnsupported` 类型化错误 |
+| `internal/ptz/onvif_client.go` | 先读取 PTZ `GetNodes` 的全部 `AuxiliaryCommands`；完全匹配时使用 PTZ `SendAuxiliaryCommand + ProfileToken`；未匹配时回退原版 Device 服务；识别 SOAP Fault 中的 `AuxiliaryDataNotSupported`，不把完整 SOAP 正文或凭据写入错误 |
+| `internal/auxiliary/model.go` | 新增业务层 `ErrAuxiliaryUnsupported` |
+| `internal/auxiliary/onvif_client.go` | 把 PTZ 层明确的 unsupported 保留到业务层，其他上游错误仍保持原 502 逻辑 |
+| `internal/auxiliary/handler.go` | unsupported 返回 `422 {"msg":"该摄像机不支持当前雨刷或灯光辅助控制"}`；日志从普通上游失败的 Error 区分为 capability Warn |
+| `internal/ptz/ptz_test.go` | 新增多 PTZ Node 命令解析、unsupported SOAP Fault、带 ProfileToken 的 PTZ 发送测试；保留原 Device 服务兼容测试 |
+| `internal/auxiliary/auxiliary_test.go` | 新增 422 和中文提示合同测试 |
+
+### 10.3 自动化测试
+
+使用完整 Go 1.25.3 工具链执行：
+
+```text
+go test ./internal/ptz ./internal/auxiliary
+ok webmims-api/internal/ptz
+ok webmims-api/internal/auxiliary
+
+go test ./...
+全部通过
+```
+
+Windows 默认 PATH 中的另一套 Go 安装实际指向不完整/错配的标准库，首次测试出现 `package context is not in std`；随后明确使用本机完整的 Go 1.25.3 安装重新执行，源码测试全部通过。该问题不是本次代码失败。
+
+### 10.4 本地构建和重启
+
+构建产物：
+
+```text
+D:\Go\workspace\gin\.cache\webmims-server-api45-final.exe
+```
+
+精确停止旧 8092 Gin 进程后启动新产物。最终运行状态：
+
+```text
+PID: 36368
+监听: 0.0.0.0:8092
+GET /health: HTTP 200
+```
+
+前端开发入口 `http://localhost:8080` 继续代理到该 8092 服务，前端无需重新编译。
+
+### 10.5 173-2 真机安全验证
+
+通过现有 `http://127.0.0.1:8080` 前端代理登录并查询真实设备：
+
+```text
+设备名: 173-2
+UUID: 3809b4ca-6660-42e6-baeb-8a64220
+IP: 192.168.100.120
+厂家: hk
+```
+
+账号密码和 token 只在测试进程内存中使用，没有输出到文档或日志。
+
+为避免误开启硬件，只执行关闭方向的安全验证：
+
+| 命令 | 结果 |
+| --- | --- |
+| `tt:Wiper|off` | HTTP 422，返回明确不支持提示 |
+| `tt:IRLamper|off` | HTTP 422，返回明确不支持提示 |
+
+最终真实响应：
+
+```json
+{
+  "msg": "该摄像机不支持当前雨刷或灯光辅助控制"
+}
+```
+
+日志记录为：
+
+```text
+auxiliary control unsupported
+device_uuid=3809b4ca-6660-42e6-baeb-8a64220
+manufacturer=hk
+error=camera auxiliary command is unsupported
+```
+
+HTTP 状态、设备 UUID、厂家和命令有记录；密码、token 和完整 SOAP 正文均未记录。
+
+### 10.6 前端可见结果
+
+现有前端请求拦截器会直接读取 `response.data.msg` 并调用 `ElMessage.error(msg)`。因此用户在 `http://localhost:8080/#/twoScreen` 点击 173-2 的雨刷或灯光时，会直接看到：
+
+```text
+该摄像机不支持当前雨刷或灯光辅助控制
+```
+
+不再只显示原来的“设备ONVIF辅助控制失败”。

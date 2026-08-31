@@ -31,11 +31,13 @@ if ($listener) {
 
 # systemd 服务本身不会阻止 WSL 在最后一个 Windows 客户端退出后关机。
 # 保持一个隐藏的阻塞进程，确保 ZLM 在并行 VMS 整个运行期间持续在线。
-$wslKeepAlive = Start-Process `
-    -FilePath "wsl.exe" `
-    -ArgumentList @("-d", $WSLDistribution, "--exec", "sleep", "infinity") `
-    -WindowStyle Hidden `
-    -PassThru
+$keepAliveArguments = @{
+    FilePath = "wsl.exe"
+    ArgumentList = @("-d", $WSLDistribution, "--exec", "sleep", "infinity")
+    WindowStyle = "Hidden"
+    PassThru = $true
+}
+$wslKeepAlive = Start-Process @keepAliveArguments
 
 if ([string]::IsNullOrWhiteSpace($WSLAddress)) {
     $defaultRoute = Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -ErrorAction SilentlyContinue |
@@ -96,13 +98,15 @@ $env:VMS_PAAS_PULL = "https://127.0.0.1:$BrowserPort"
 $env:VMS_PAAS_PULL_LAN = "https://127.0.0.1:$BrowserPort"
 
 try {
-    $process = Start-Process `
-        -FilePath $VMSBinary `
-        -WorkingDirectory $projectDir `
-        -RedirectStandardOutput (Join-Path $logDir "vms-zlmediakit.stdout.log") `
-        -RedirectStandardError (Join-Path $logDir "vms-zlmediakit.stderr.log") `
-        -WindowStyle Hidden `
-        -PassThru
+    $vmsArguments = @{
+        FilePath = $VMSBinary
+        WorkingDirectory = $projectDir
+        RedirectStandardOutput = (Join-Path $logDir "vms-zlmediakit.stdout.log")
+        RedirectStandardError = (Join-Path $logDir "vms-zlmediakit.stderr.log")
+        WindowStyle = "Hidden"
+        PassThru = $true
+    }
+    $process = Start-Process @vmsArguments
 }
 catch {
     Stop-Process -Id $wslKeepAlive.Id -Force -ErrorAction SilentlyContinue

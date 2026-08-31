@@ -1,0 +1,866 @@
+
+FUNCTION models.(*VideoDevice).DetectDeviceOnline start=0x951e40 end=0x9528e0 size=2720
+0x951e40	mov     	rcx, qword ptr fs:[0xfffffffffffffff8]
+0x951e49	lea     	rax, [rsp - 0x28]
+0x951e4e	cmp     	rax, qword ptr [rcx + 0x10]
+0x951e52	jbe     	0x9528c5
+0x951e58	sub     	rsp, 0xa8
+0x951e5f	mov     	qword ptr [rsp + 0xa0], rbp
+0x951e67	lea     	rbp, [rsp + 0xa0]
+0x951e6f	mov     	rax, qword ptr [rsp + 0xb0]
+0x951e77	mov     	rcx, qword ptr [rax + 0x38]
+0x951e7b	mov     	rdx, qword ptr [rax + 0x40]
+0x951e7f	mov     	qword ptr [rsp], rcx
+0x951e83	mov     	qword ptr [rsp + 8], rdx
+0x951e88	call    	0x9528e0 ; models.NetWorkStatus
+0x951e8d	movzx   	eax, byte ptr [rsp + 0x10]
+0x951e92	test    	al, al
+0x951e94	je      	0x9528b8
+0x951e9a	mov     	rcx, qword ptr [rsp + 0xb0]
+0x951ea2	mov     	qword ptr [rcx + 0x138], 0
+0x951ead	mov     	rdx, qword ptr [rcx + 0xb8]
+0x951eb4	mov     	rbx, qword ptr [rcx + 0xc0]
+0x951ebb	nop     	dword ptr [rax + rax]
+0x951ec0	cmp     	rbx, 7
+0x951ec4	jne     	0x951ee4
+0x951ec6	cmp     	dword ptr [rdx], 0x6c66666f
+0x951ecc	jne     	0x951ee4
+0x951ece	cmp     	word ptr [rdx + 4], 0x6e69
+0x951ed4	jne     	0x951ee4
+0x951ed6	cmp     	byte ptr [rdx + 6], 0x65
+0x951eda	jne     	0x951ee4
+0x951edc	nop     	dword ptr [rax]
+0x951ee0	test    	al, al
+0x951ee2	je      	0x951f04
+0x951ee4	mov     	byte ptr [rsp + 0x5f], al
+0x951ee8	cmp     	rbx, 6
+0x951eec	jne     	0x951f14
+0x951eee	cmp     	dword ptr [rdx], 0x696c6e6f
+0x951ef4	jne     	0x951f14
+0x951ef6	cmp     	word ptr [rdx + 4], 0x656e
+0x951efc	jne     	0x951f14
+0x951efe	nop     	
+0x951f00	test    	al, al
+0x951f02	je      	0x951f14
+0x951f04	mov     	rbp, qword ptr [rsp + 0xa0]
+0x951f0c	add     	rsp, 0xa8
+0x951f13	ret     	
+0x951f14	lea     	rax, [rip + 0x17ca45]
+0x951f1b	mov     	qword ptr [rsp], rax
+0x951f1f	nop     	
+0x951f20	call    	0x41bf40 ; runtime.newobject
+0x951f25	mov     	rax, qword ptr [rsp + 8]
+0x951f2a	mov     	qword ptr [rsp + 0x98], rax
+0x951f32	mov     	rcx, qword ptr [rsp + 0xb0]
+0x951f3a	mov     	rdx, qword ptr [rcx + 0x38]
+0x951f3e	mov     	rbx, qword ptr [rcx + 0x40]
+0x951f42	mov     	qword ptr [rsp], rdx
+0x951f46	mov     	qword ptr [rsp + 8], rbx
+0x951f4b	call    	0x418fa0 ; runtime.convTstring
+0x951f50	mov     	rax, qword ptr [rsp + 0x10]
+0x951f55	lea     	rcx, [rip + 0x1772a4]
+0x951f5c	mov     	rdx, qword ptr [rsp + 0x98]
+0x951f64	mov     	qword ptr [rdx], rcx
+0x951f67	cmp     	dword ptr [rip + 0x95a5b2], 0
+0x951f6e	jne     	0x9528aa
+0x951f74	mov     	qword ptr [rdx + 8], rax
+0x951f78	lea     	rax, [rip + 0x171781]
+0x951f7f	mov     	qword ptr [rdx + 0x10], rax
+0x951f83	movzx   	eax, byte ptr [rsp + 0x5f]
+0x951f88	lea     	rbx, [rip + 0x880d51]
+0x951f8f	lea     	rbx, [rbx + rax*8]
+0x951f93	cmp     	dword ptr [rip + 0x95a586], 0
+0x951f9a	nop     	word ptr [rax + rax]
+0x951fa0	jne     	0x95289c
+0x951fa6	mov     	qword ptr [rdx + 0x18], rbx
+0x951faa	mov     	rax, qword ptr [rsp + 0xb0]
+0x951fb2	mov     	rcx, qword ptr [rax + 0xb8]
+0x951fb9	mov     	rdx, qword ptr [rax + 0xc0]
+0x951fc0	mov     	qword ptr [rsp], rcx
+0x951fc4	mov     	qword ptr [rsp + 8], rdx
+0x951fc9	call    	0x418fa0 ; runtime.convTstring
+0x951fce	mov     	rax, qword ptr [rsp + 0x10]
+0x951fd3	lea     	rcx, [rip + 0x177226]
+0x951fda	mov     	rdx, qword ptr [rsp + 0x98]
+0x951fe2	mov     	qword ptr [rdx + 0x20], rcx
+0x951fe6	cmp     	dword ptr [rip + 0x95a533], 0
+0x951fed	jne     	0x95288e
+0x951ff3	mov     	qword ptr [rdx + 0x28], rax
+0x951ff7	mov     	rax, qword ptr [rip + 0x926582]
+0x951ffe	mov     	rcx, qword ptr [rip + 0x926583]
+0x952005	mov     	rax, qword ptr [rax + 0xa8]
+0x95200c	mov     	qword ptr [rsp], rcx
+0x952010	lea     	rcx, [rip + 0x27f341]
+0x952017	mov     	qword ptr [rsp + 8], rcx
+0x95201c	mov     	qword ptr [rsp + 0x10], 0x37
+0x952025	mov     	qword ptr [rsp + 0x18], rdx
+0x95202a	mov     	qword ptr [rsp + 0x20], 3
+0x952033	mov     	qword ptr [rsp + 0x28], 3
+0x95203c	call    	rax
+0x95203e	movzx   	eax, byte ptr [rsp + 0x5f]
+0x952043	test    	al, al
+0x952045	je      	0x95285b
+0x95204b	mov     	rcx, qword ptr [rsp + 0xb0]
+0x952053	lea     	rdi, [rcx + 0xb8]
+0x95205a	nop     	word ptr [rax + rax]
+0x952060	test    	al, al
+0x952062	je      	0x9526be
+0x952068	cmp     	byte ptr [rcx + 0x130], 0
+0x95206f	je      	0x95221f
+0x952075	mov     	qword ptr [rcx + 0xc0], 6
+0x952080	cmp     	dword ptr [rip + 0x95a499], 0
+0x952087	jne     	0x95220e
+0x95208d	lea     	rax, [rip + 0x25ae6e]
+0x952094	mov     	qword ptr [rcx + 0xb8], rax
+0x95209b	mov     	rdx, qword ptr [rcx]
+0x95209e	mov     	rbx, qword ptr [rcx + 8]
+0x9520a2	mov     	rsi, qword ptr [rcx + 0x10]
+0x9520a6	mov     	rdi, qword ptr [rcx + 0x18]
+0x9520aa	mov     	r8, qword ptr [rcx + 0x38]
+0x9520ae	mov     	r9, qword ptr [rcx + 0x40]
+0x9520b2	mov     	r10, qword ptr [rcx + 0x48]
+0x9520b6	mov     	qword ptr [rsp], rdx
+0x9520ba	mov     	qword ptr [rsp + 8], rbx
+0x9520bf	mov     	qword ptr [rsp + 0x10], rsi
+0x9520c4	mov     	qword ptr [rsp + 0x18], rdi
+0x9520c9	mov     	qword ptr [rsp + 0x20], rax
+0x9520ce	mov     	qword ptr [rsp + 0x28], 6
+0x9520d7	mov     	qword ptr [rsp + 0x30], r8
+0x9520dc	mov     	qword ptr [rsp + 0x38], r9
+0x9520e1	mov     	qword ptr [rsp + 0x40], r10
+0x9520e6	call    	0x955dc0 ; models.updateDeviceIdInMem
+0x9520eb	mov     	rax, qword ptr [rsp + 0xb0]
+0x9520f3	mov     	rcx, qword ptr [rax]
+0x9520f6	mov     	rdx, qword ptr [rax + 8]
+0x9520fa	mov     	rbx, qword ptr [rax + 0x10]
+0x9520fe	mov     	rsi, qword ptr [rax + 0x18]
+0x952102	mov     	rdi, qword ptr [rax + 0xb8]
+0x952109	mov     	r8, qword ptr [rax + 0xc0]
+0x952110	mov     	r9, qword ptr [rax + 0x38]
+0x952114	mov     	r10, qword ptr [rax + 0x40]
+0x952118	mov     	r11, qword ptr [rax + 0x48]
+0x95211c	mov     	qword ptr [rsp], rcx
+0x952120	mov     	qword ptr [rsp + 8], rdx
+0x952125	mov     	qword ptr [rsp + 0x10], rbx
+0x95212a	mov     	qword ptr [rsp + 0x18], rsi
+0x95212f	mov     	qword ptr [rsp + 0x20], rdi
+0x952134	mov     	qword ptr [rsp + 0x28], r8
+0x952139	mov     	qword ptr [rsp + 0x30], r9
+0x95213e	mov     	qword ptr [rsp + 0x38], r10
+0x952143	mov     	qword ptr [rsp + 0x40], r11
+0x952148	call    	0x955b20 ; models.updateDeviceIdInDb
+0x95214d	lea     	rax, [rip + 0x17a94c]
+0x952154	mov     	qword ptr [rsp], rax
+0x952158	call    	0x41bf40 ; runtime.newobject
+0x95215d	mov     	rax, qword ptr [rsp + 8]
+0x952162	mov     	qword ptr [rsp + 0x90], rax
+0x95216a	mov     	rcx, qword ptr [rsp + 0xb0]
+0x952172	mov     	rdx, qword ptr [rcx + 0x38]
+0x952176	mov     	rcx, qword ptr [rcx + 0x40]
+0x95217a	mov     	qword ptr [rsp], rdx
+0x95217e	mov     	qword ptr [rsp + 8], rcx
+0x952183	call    	0x418fa0 ; runtime.convTstring
+0x952188	mov     	rax, qword ptr [rsp + 0x10]
+0x95218d	lea     	rcx, [rip + 0x17706c]
+0x952194	mov     	rdx, qword ptr [rsp + 0x90]
+0x95219c	mov     	qword ptr [rdx], rcx
+0x95219f	cmp     	dword ptr [rip + 0x95a37a], 0
+0x9521a6	jne     	0x952203
+0x9521a8	mov     	qword ptr [rdx + 8], rax
+0x9521ac	mov     	rax, qword ptr [rip + 0x9263cd]
+0x9521b3	mov     	rcx, qword ptr [rip + 0x9263ce]
+0x9521ba	mov     	rax, qword ptr [rax + 0xa8]
+0x9521c1	mov     	qword ptr [rsp], rcx
+0x9521c5	lea     	rcx, [rip + 0x285027]
+0x9521cc	mov     	qword ptr [rsp + 8], rcx
+0x9521d1	mov     	qword ptr [rsp + 0x10], 0x64
+0x9521da	mov     	qword ptr [rsp + 0x18], rdx
+0x9521df	mov     	qword ptr [rsp + 0x20], 1
+0x9521e8	mov     	qword ptr [rsp + 0x28], 1
+0x9521f1	call    	rax
+0x9521f3	mov     	rbp, qword ptr [rsp + 0xa0]
+0x9521fb	add     	rsp, 0xa8
+0x952202	ret     	
+0x952203	lea     	rdi, [rdx + 8]
+0x952207	call    	0x47d960 ; runtime.gcWriteBarrier
+0x95220c	jmp     	0x9521ac
+0x95220e	lea     	rax, [rip + 0x25aced]
+0x952215	call    	0x47d960 ; runtime.gcWriteBarrier
+0x95221a	jmp     	0x95209b
+0x95221f	mov     	qword ptr [rsp + 0x88], rdi
+0x952227	mov     	rax, qword ptr [rcx + 0x38]
+0x95222b	mov     	rdx, qword ptr [rcx + 0x40]
+0x95222f	mov     	rbx, qword ptr [rcx + 0x48]
+0x952233	mov     	rsi, qword ptr [rcx + 0x58]
+0x952237	mov     	rdi, qword ptr [rcx + 0x50]
+0x95223b	mov     	r8, qword ptr [rcx + 0x60]
+0x95223f	mov     	r9, qword ptr [rcx + 0x68]
+0x952243	mov     	qword ptr [rsp], rax
+0x952247	mov     	qword ptr [rsp + 8], rdx
+0x95224c	mov     	qword ptr [rsp + 0x10], rbx
+0x952251	mov     	qword ptr [rsp + 0x18], rdi
+0x952256	mov     	qword ptr [rsp + 0x20], rsi
+0x95225b	mov     	qword ptr [rsp + 0x28], r8
+0x952260	mov     	qword ptr [rsp + 0x30], r9
+0x952265	call    	0x896c20 ; clients.GetOnvifDeviceCode
+0x95226a	mov     	rax, qword ptr [rsp + 0x50]
+0x95226f	mov     	qword ptr [rsp + 0x60], rax
+0x952274	mov     	rcx, qword ptr [rsp + 0x48]
+0x952279	mov     	qword ptr [rsp + 0x68], rcx
+0x95227e	cmp     	qword ptr [rsp + 0x38], 0
+0x952284	je      	0x952493
+0x95228a	lea     	rax, [rip + 0x17ba0f]
+0x952291	mov     	qword ptr [rsp], rax
+0x952295	call    	0x41bf40 ; runtime.newobject
+0x95229a	mov     	rax, qword ptr [rsp + 8]
+0x95229f	mov     	qword ptr [rsp + 0x80], rax
+0x9522a7	mov     	rcx, qword ptr [rsp + 0xb0]
+0x9522af	mov     	rdx, qword ptr [rcx + 0x38]
+0x9522b3	mov     	rbx, qword ptr [rcx + 0x40]
+0x9522b7	mov     	qword ptr [rsp], rdx
+0x9522bb	mov     	qword ptr [rsp + 8], rbx
+0x9522c0	call    	0x418fa0 ; runtime.convTstring
+0x9522c5	mov     	rax, qword ptr [rsp + 0x10]
+0x9522ca	lea     	rcx, [rip + 0x176f2f]
+0x9522d1	mov     	rdx, qword ptr [rsp + 0x80]
+0x9522d9	mov     	qword ptr [rdx], rcx
+0x9522dc	cmp     	dword ptr [rip + 0x95a23d], 0
+0x9522e3	jne     	0x952485
+0x9522e9	mov     	qword ptr [rdx + 8], rax
+0x9522ed	mov     	rax, qword ptr [rsp + 0x68]
+0x9522f2	mov     	qword ptr [rsp], rax
+0x9522f6	mov     	rax, qword ptr [rsp + 0x60]
+0x9522fb	mov     	qword ptr [rsp + 8], rax
+0x952300	call    	0x418fa0 ; runtime.convTstring
+0x952305	mov     	rax, qword ptr [rsp + 0x10]
+0x95230a	lea     	rcx, [rip + 0x176eef]
+0x952311	mov     	rdx, qword ptr [rsp + 0x80]
+0x952319	mov     	qword ptr [rdx + 0x10], rcx
+0x95231d	cmp     	dword ptr [rip + 0x95a1fc], 0
+0x952324	jne     	0x952472
+0x95232a	mov     	qword ptr [rdx + 0x18], rax
+0x95232e	mov     	rax, qword ptr [rip + 0x92624b]
+0x952335	mov     	rcx, qword ptr [rip + 0x92624c]
+0x95233c	mov     	rax, qword ptr [rax + 0xa8]
+0x952343	mov     	qword ptr [rsp], rcx
+0x952347	lea     	rcx, [rip + 0x27e4f1]
+0x95234e	mov     	qword ptr [rsp + 8], rcx
+0x952353	mov     	qword ptr [rsp + 0x10], 0x35
+0x95235c	mov     	qword ptr [rsp + 0x18], rdx
+0x952361	mov     	qword ptr [rsp + 0x20], 2
+0x95236a	mov     	qword ptr [rsp + 0x28], 2
+0x952373	call    	rax
+0x952375	mov     	rax, qword ptr [rsp + 0xb0]
+0x95237d	mov     	qword ptr [rax + 0xc0], 6
+0x952388	cmp     	dword ptr [rip + 0x95a191], 0
+0x95238f	jne     	0x952459
+0x952395	lea     	rcx, [rip + 0x25ab66]
+0x95239c	mov     	qword ptr [rax + 0xb8], rcx
+0x9523a3	mov     	rdx, qword ptr [rax]
+0x9523a6	mov     	rbx, qword ptr [rax + 8]
+0x9523aa	mov     	rsi, qword ptr [rax + 0x38]
+0x9523ae	mov     	rdi, qword ptr [rax + 0x40]
+0x9523b2	mov     	r8, qword ptr [rax + 0x48]
+0x9523b6	mov     	qword ptr [rsp], rdx
+0x9523ba	mov     	qword ptr [rsp + 8], rbx
+0x9523bf	xorps   	xmm0, xmm0
+0x9523c2	movups  	xmmword ptr [rsp + 0x10], xmm0
+0x9523c7	mov     	qword ptr [rsp + 0x20], rcx
+0x9523cc	mov     	qword ptr [rsp + 0x28], 6
+0x9523d5	mov     	qword ptr [rsp + 0x30], rsi
+0x9523da	mov     	qword ptr [rsp + 0x38], rdi
+0x9523df	mov     	qword ptr [rsp + 0x40], r8
+0x9523e4	call    	0x955dc0 ; models.updateDeviceIdInMem
+0x9523e9	mov     	rax, qword ptr [rsp + 0xb0]
+0x9523f1	mov     	rcx, qword ptr [rax]
+0x9523f4	mov     	rdx, qword ptr [rax + 8]
+0x9523f8	mov     	rbx, qword ptr [rax + 0xb8]
+0x9523ff	mov     	rsi, qword ptr [rax + 0xc0]
+0x952406	mov     	rdi, qword ptr [rax + 0x38]
+0x95240a	mov     	r8, qword ptr [rax + 0x40]
+0x95240e	mov     	r9, qword ptr [rax + 0x48]
+0x952412	mov     	qword ptr [rsp], rcx
+0x952416	mov     	qword ptr [rsp + 8], rdx
+0x95241b	xorps   	xmm0, xmm0
+0x95241e	movups  	xmmword ptr [rsp + 0x10], xmm0
+0x952423	mov     	qword ptr [rsp + 0x20], rbx
+0x952428	mov     	qword ptr [rsp + 0x28], rsi
+0x95242d	mov     	qword ptr [rsp + 0x30], rdi
+0x952432	mov     	qword ptr [rsp + 0x38], r8
+0x952437	mov     	qword ptr [rsp + 0x40], r9
+0x95243c	nop     	dword ptr [rax]
+0x952440	call    	0x955b20 ; models.updateDeviceIdInDb
+0x952445	mov     	rax, qword ptr [rsp + 0xb0]
+0x95244d	mov     	byte ptr [rax + 0x130], 1
+0x952454	jmp     	0x9521f3
+0x952459	mov     	rdi, qword ptr [rsp + 0x88]
+0x952461	lea     	rcx, [rip + 0x25aa9a]
+0x952468	call    	0x47da60 ; runtime.gcWriteBarrierCX
+0x95246d	jmp     	0x9523a3
+0x952472	lea     	rdi, [rdx + 0x18]
+0x952476	call    	0x47d960 ; runtime.gcWriteBarrier
+0x95247b	nop     	dword ptr [rax + rax]
+0x952480	jmp     	0x95232e
+0x952485	lea     	rdi, [rdx + 8]
+0x952489	call    	0x47d960 ; runtime.gcWriteBarrier
+0x95248e	jmp     	0x9522ed
+0x952493	test    	rax, rax
+0x952496	je      	0x95228a
+0x95249c	mov     	rdx, qword ptr [rsp + 0xb0]
+0x9524a4	mov     	qword ptr [rdx + 0xc0], 6
+0x9524af	cmp     	dword ptr [rip + 0x95a06a], 0
+0x9524b6	jne     	0x9526a5
+0x9524bc	lea     	rbx, [rip + 0x25aa3f]
+0x9524c3	mov     	qword ptr [rdx + 0xb8], rbx
+0x9524ca	mov     	qword ptr [rdx + 0x18], rax
+0x9524ce	cmp     	dword ptr [rip + 0x95a04b], 0
+0x9524d5	jne     	0x952694
+0x9524db	mov     	qword ptr [rdx + 0x10], rcx
+0x9524df	mov     	rsi, qword ptr [rdx]
+0x9524e2	mov     	rdi, qword ptr [rdx + 8]
+0x9524e6	mov     	r8, qword ptr [rdx + 0x38]
+0x9524ea	mov     	r9, qword ptr [rdx + 0x40]
+0x9524ee	mov     	r10, qword ptr [rdx + 0x48]
+0x9524f2	mov     	qword ptr [rsp], rsi
+0x9524f6	mov     	qword ptr [rsp + 8], rdi
+0x9524fb	mov     	qword ptr [rsp + 0x10], rcx
+0x952500	mov     	qword ptr [rsp + 0x18], rax
+0x952505	mov     	qword ptr [rsp + 0x20], rbx
+0x95250a	mov     	qword ptr [rsp + 0x28], 6
+0x952513	mov     	qword ptr [rsp + 0x30], r8
+0x952518	mov     	qword ptr [rsp + 0x38], r9
+0x95251d	mov     	qword ptr [rsp + 0x40], r10
+0x952522	call    	0x955dc0 ; models.updateDeviceIdInMem
+0x952527	mov     	rax, qword ptr [rsp + 0xb0]
+0x95252f	mov     	rcx, qword ptr [rax]
+0x952532	mov     	rdx, qword ptr [rax + 8]
+0x952536	mov     	rbx, qword ptr [rax + 0x10]
+0x95253a	mov     	rsi, qword ptr [rax + 0x18]
+0x95253e	mov     	rdi, qword ptr [rax + 0xb8]
+0x952545	mov     	r8, qword ptr [rax + 0xc0]
+0x95254c	mov     	r9, qword ptr [rax + 0x38]
+0x952550	mov     	r10, qword ptr [rax + 0x40]
+0x952554	mov     	r11, qword ptr [rax + 0x48]
+0x952558	mov     	qword ptr [rsp], rcx
+0x95255c	mov     	qword ptr [rsp + 8], rdx
+0x952561	mov     	qword ptr [rsp + 0x10], rbx
+0x952566	mov     	qword ptr [rsp + 0x18], rsi
+0x95256b	mov     	qword ptr [rsp + 0x20], rdi
+0x952570	mov     	qword ptr [rsp + 0x28], r8
+0x952575	mov     	qword ptr [rsp + 0x30], r9
+0x95257a	mov     	qword ptr [rsp + 0x38], r10
+0x95257f	mov     	qword ptr [rsp + 0x40], r11
+0x952584	call    	0x955b20 ; models.updateDeviceIdInDb
+0x952589	mov     	rax, qword ptr [rsp + 0xb0]
+0x952591	mov     	rcx, qword ptr [rax + 0x38]
+0x952595	mov     	rdx, qword ptr [rax + 0x40]
+0x952599	mov     	rbx, qword ptr [rax + 0x48]
+0x95259d	mov     	rsi, qword ptr [rax + 0x58]
+0x9525a1	mov     	rdi, qword ptr [rax + 0x50]
+0x9525a5	mov     	r8, qword ptr [rax + 0x60]
+0x9525a9	mov     	r9, qword ptr [rax + 0x68]
+0x9525ad	mov     	qword ptr [rsp], rcx
+0x9525b1	mov     	qword ptr [rsp + 8], rdx
+0x9525b6	mov     	qword ptr [rsp + 0x10], rbx
+0x9525bb	mov     	qword ptr [rsp + 0x18], rdi
+0x9525c0	mov     	qword ptr [rsp + 0x20], rsi
+0x9525c5	mov     	qword ptr [rsp + 0x28], r8
+0x9525ca	mov     	qword ptr [rsp + 0x30], r9
+0x9525cf	call    	0x89bd80 ; clients.GetOnvifProfiles
+0x9525d4	lea     	rax, [rip + 0x17a4c5]
+0x9525db	mov     	qword ptr [rsp], rax
+0x9525df	nop     	
+0x9525e0	call    	0x41bf40 ; runtime.newobject
+0x9525e5	mov     	rax, qword ptr [rsp + 8]
+0x9525ea	mov     	qword ptr [rsp + 0x78], rax
+0x9525ef	mov     	rcx, qword ptr [rsp + 0xb0]
+0x9525f7	mov     	rdx, qword ptr [rcx + 0x38]
+0x9525fb	mov     	rbx, qword ptr [rcx + 0x40]
+0x9525ff	mov     	qword ptr [rsp], rdx
+0x952603	mov     	qword ptr [rsp + 8], rbx
+0x952608	call    	0x418fa0 ; runtime.convTstring
+0x95260d	mov     	rax, qword ptr [rsp + 0x10]
+0x952612	lea     	rcx, [rip + 0x176be7]
+0x952619	mov     	rdx, qword ptr [rsp + 0x78]
+0x95261e	mov     	qword ptr [rdx], rcx
+0x952621	cmp     	dword ptr [rip + 0x959ef8], 0
+0x952628	jne     	0x952689
+0x95262a	mov     	qword ptr [rdx + 8], rax
+0x95262e	mov     	rax, qword ptr [rip + 0x925f4b]
+0x952635	mov     	rcx, qword ptr [rip + 0x925f4c]
+0x95263c	mov     	rax, qword ptr [rax + 0xa8]
+0x952643	mov     	qword ptr [rsp], rcx
+0x952647	lea     	rcx, [rip + 0x28302b]
+0x95264e	mov     	qword ptr [rsp + 8], rcx
+0x952653	mov     	qword ptr [rsp + 0x10], 0x4b
+0x95265c	mov     	qword ptr [rsp + 0x18], rdx
+0x952661	mov     	qword ptr [rsp + 0x20], 1
+0x95266a	mov     	qword ptr [rsp + 0x28], 1
+0x952673	call    	rax
+0x952675	mov     	rax, qword ptr [rsp + 0xb0]
+0x95267d	mov     	byte ptr [rax + 0x130], 1
+0x952684	jmp     	0x9521f3
+0x952689	lea     	rdi, [rdx + 8]
+0x95268d	call    	0x47d960 ; runtime.gcWriteBarrier
+0x952692	jmp     	0x95262e
+0x952694	lea     	rdi, [rdx + 0x10]
+0x952698	call    	0x47da60 ; runtime.gcWriteBarrierCX
+0x95269d	nop     	dword ptr [rax]
+0x9526a0	jmp     	0x9524df
+0x9526a5	mov     	rdi, qword ptr [rsp + 0x88]
+0x9526ad	lea     	rbx, [rip + 0x25a84e]
+0x9526b4	call    	0x47daa0 ; runtime.gcWriteBarrierBX
+0x9526b9	jmp     	0x9524ca
+0x9526be	mov     	qword ptr [rcx + 0xc0], 7
+0x9526c9	cmp     	dword ptr [rip + 0x959e50], 0
+0x9526d0	jne     	0x95284a
+0x9526d6	lea     	rax, [rip + 0x25bbfa]
+0x9526dd	mov     	qword ptr [rcx + 0xb8], rax
+0x9526e4	call    	0x4d9ae0 ; time.Now
+0x9526e9	lea     	rax, [rip + 0x2673db]
+0x9526f0	mov     	qword ptr [rsp + 0x18], rax
+0x9526f5	mov     	qword ptr [rsp + 0x20], 0x13
+0x9526fe	nop     	
+0x952700	call    	0x4cf300 ; time.Time.Format
+0x952705	mov     	rax, qword ptr [rsp + 0x28]
+0x95270a	mov     	rcx, qword ptr [rsp + 0x30]
+0x95270f	mov     	rdx, qword ptr [rsp + 0xb0]
+0x952717	mov     	qword ptr [rdx + 0x118], rcx
+0x95271e	cmp     	dword ptr [rip + 0x959dfb], 0
+0x952725	jne     	0x952838
+0x95272b	mov     	qword ptr [rdx + 0x110], rax
+0x952732	mov     	rax, qword ptr [rdx]
+0x952735	mov     	rcx, qword ptr [rdx + 8]
+0x952739	mov     	rbx, qword ptr [rdx + 0xb8]
+0x952740	mov     	rsi, qword ptr [rdx + 0xc0]
+0x952747	mov     	qword ptr [rsp], rax
+0x95274b	mov     	qword ptr [rsp + 8], rcx
+0x952750	mov     	qword ptr [rsp + 0x10], rbx
+0x952755	mov     	qword ptr [rsp + 0x18], rsi
+0x95275a	call    	0x955920 ; models.updateDeviceStatusInDb
+0x95275f	lea     	rax, [rip + 0x17a33a]
+0x952766	mov     	qword ptr [rsp], rax
+0x95276a	call    	0x41bf40 ; runtime.newobject
+0x95276f	mov     	rax, qword ptr [rsp + 8]
+0x952774	mov     	qword ptr [rsp + 0x70], rax
+0x952779	mov     	rcx, qword ptr [rsp + 0xb0]
+0x952781	mov     	rdx, qword ptr [rcx + 0x38]
+0x952785	mov     	rbx, qword ptr [rcx + 0x40]
+0x952789	mov     	qword ptr [rsp], rdx
+0x95278d	mov     	qword ptr [rsp + 8], rbx
+0x952792	call    	0x418fa0 ; runtime.convTstring
+0x952797	mov     	rax, qword ptr [rsp + 0x10]
+0x95279c	lea     	rcx, [rip + 0x176a5d]
+0x9527a3	mov     	rdx, qword ptr [rsp + 0x70]
+0x9527a8	mov     	qword ptr [rdx], rcx
+0x9527ab	cmp     	dword ptr [rip + 0x959d6e], 0
+0x9527b2	jne     	0x95282d
+0x9527b4	mov     	qword ptr [rdx + 8], rax
+0x9527b8	mov     	rax, qword ptr [rip + 0x925dc1]
+0x9527bf	mov     	rcx, qword ptr [rip + 0x925dc2]
+0x9527c6	mov     	rax, qword ptr [rax + 0xa8]
+0x9527cd	mov     	qword ptr [rsp], rcx
+0x9527d1	lea     	rcx, [rip + 0x282eec]
+0x9527d8	mov     	qword ptr [rsp + 8], rcx
+0x9527dd	mov     	qword ptr [rsp + 0x10], 0x4b
+0x9527e6	mov     	qword ptr [rsp + 0x18], rdx
+0x9527eb	mov     	qword ptr [rsp + 0x20], 1
+0x9527f4	mov     	qword ptr [rsp + 0x28], 1
+0x9527fd	call    	rax
+0x9527ff	mov     	rax, qword ptr [rip + 0x837efa]
+0x952806	mov     	rcx, qword ptr [rsp + 0xb0]
+0x95280e	mov     	rdx, qword ptr [rcx]
+0x952811	mov     	rcx, qword ptr [rcx + 8]
+0x952815	mov     	qword ptr [rsp], rax
+0x952819	mov     	qword ptr [rsp + 8], rdx
+0x95281e	mov     	qword ptr [rsp + 0x10], rcx
+0x952823	call    	0x951b40 ; models.(*VideoDeviceMgr).wsClientClose
+0x952828	jmp     	0x9521f3
+0x95282d	lea     	rdi, [rdx + 8]
+0x952831	call    	0x47d960 ; runtime.gcWriteBarrier
+0x952836	jmp     	0x9527b8
+0x952838	lea     	rdi, [rdx + 0x110]
+0x95283f	nop     	
+0x952840	call    	0x47d960 ; runtime.gcWriteBarrier
+0x952845	jmp     	0x952732
+0x95284a	lea     	rax, [rip + 0x25ba86]
+0x952851	call    	0x47d960 ; runtime.gcWriteBarrier
+0x952856	jmp     	0x9526e4
+0x95285b	mov     	rcx, qword ptr [rsp + 0xb0]
+0x952863	mov     	rdx, qword ptr [rcx + 0x138]
+0x95286a	inc     	rdx
+0x95286d	mov     	qword ptr [rcx + 0x138], rdx
+0x952874	cmp     	rdx, 0xa
+0x952878	jge     	0x95204b
+0x95287e	mov     	rbp, qword ptr [rsp + 0xa0]
+0x952886	add     	rsp, 0xa8
+0x95288d	ret     	
+0x95288e	lea     	rdi, [rdx + 0x28]
+0x952892	call    	0x47d960 ; runtime.gcWriteBarrier
+0x952897	jmp     	0x951ff7
+0x95289c	lea     	rdi, [rdx + 0x18]
+0x9528a0	call    	0x47daa0 ; runtime.gcWriteBarrierBX
+0x9528a5	jmp     	0x951faa
+0x9528aa	lea     	rdi, [rdx + 8]
+0x9528ae	call    	0x47d960 ; runtime.gcWriteBarrier
+0x9528b3	jmp     	0x951f78
+0x9528b8	mov     	rcx, qword ptr [rsp + 0xb0]
+0x9528c0	jmp     	0x951ead
+0x9528c5	call    	0x47bce0 ; runtime.morestack_noctxt
+0x9528ca	jmp     	0x951e40
+0x9528cf	int3    	
+0x9528d0	int3    	
+0x9528d1	int3    	
+0x9528d2	int3    	
+0x9528d3	int3    	
+0x9528d4	int3    	
+0x9528d5	int3    	
+0x9528d6	int3    	
+0x9528d7	int3    	
+0x9528d8	int3    	
+0x9528d9	int3    	
+0x9528da	int3    	
+0x9528db	int3    	
+0x9528dc	int3    	
+0x9528dd	int3    	
+0x9528de	int3    	
+0x9528df	int3    	
+
+FUNCTION models.updateDeviceStatusInDb start=0x955920 end=0x955b20 size=512
+0x955920	mov     	rcx, qword ptr fs:[0xfffffffffffffff8]
+0x955929	cmp     	rsp, qword ptr [rcx + 0x10]
+0x95592d	jbe     	0x955b15
+0x955933	sub     	rsp, 0x60
+0x955937	mov     	qword ptr [rsp + 0x58], rbp
+0x95593c	lea     	rbp, [rsp + 0x58]
+0x955941	lea     	rax, [rip + 0x241c18]
+0x955948	mov     	qword ptr [rsp], rax
+0x95594c	call    	0x41bf40 ; runtime.newobject
+0x955951	mov     	rax, qword ptr [rsp + 8]
+0x955956	mov     	qword ptr [rsp + 0x40], rax
+0x95595b	nop     	
+0x95595c	mov     	rcx, qword ptr [rip + 0x83497d]
+0x955963	mov     	qword ptr [rsp], rcx
+0x955967	mov     	rcx, qword ptr [rsp + 0x68]
+0x95596c	mov     	qword ptr [rsp + 8], rcx
+0x955971	mov     	rcx, qword ptr [rsp + 0x70]
+0x955976	mov     	qword ptr [rsp + 0x10], rcx
+0x95597b	mov     	qword ptr [rsp + 0x18], rax
+0x955980	call    	0x863c40 ; dbs.(*DbMysql).findDeviceInfoById
+0x955985	mov     	rax, qword ptr [rsp + 0x20]
+0x95598a	mov     	rcx, qword ptr [rsp + 0x28]
+0x95598f	test    	rax, rax
+0x955992	je      	0x955a67
+0x955998	mov     	rax, qword ptr [rax + 0x18]
+0x95599c	mov     	qword ptr [rsp], rcx
+0x9559a0	call    	rax
+0x9559a2	mov     	rax, qword ptr [rsp + 8]
+0x9559a7	mov     	qword ptr [rsp + 0x50], rax
+0x9559ac	mov     	rcx, qword ptr [rsp + 0x10]
+0x9559b1	mov     	qword ptr [rsp + 0x38], rcx
+0x9559b6	lea     	rdx, [rip + 0x1770e3]
+0x9559bd	mov     	qword ptr [rsp], rdx
+0x9559c1	call    	0x41bf40 ; runtime.newobject
+0x9559c6	mov     	rax, qword ptr [rsp + 8]
+0x9559cb	mov     	qword ptr [rsp + 0x48], rax
+0x9559d0	mov     	rcx, qword ptr [rsp + 0x50]
+0x9559d5	mov     	qword ptr [rsp], rcx
+0x9559d9	mov     	rcx, qword ptr [rsp + 0x38]
+0x9559de	mov     	qword ptr [rsp + 8], rcx
+0x9559e3	call    	0x418fa0 ; runtime.convTstring
+0x9559e8	mov     	rax, qword ptr [rsp + 0x10]
+0x9559ed	lea     	rcx, [rip + 0x17380c]
+0x9559f4	mov     	rdx, qword ptr [rsp + 0x48]
+0x9559f9	mov     	qword ptr [rdx], rcx
+0x9559fc	cmp     	dword ptr [rip + 0x956b1d], 0
+0x955a03	jne     	0x955a57
+0x955a05	mov     	qword ptr [rdx + 8], rax
+0x955a09	mov     	rax, qword ptr [rip + 0x922b70]
+0x955a10	mov     	rcx, qword ptr [rip + 0x922b71]
+0x955a17	mov     	rax, qword ptr [rax + 0x48]
+0x955a1b	mov     	qword ptr [rsp], rcx
+0x955a1f	lea     	rcx, [rip + 0x269e6a]
+0x955a26	mov     	qword ptr [rsp + 8], rcx
+0x955a2b	mov     	qword ptr [rsp + 0x10], 0x19
+0x955a34	mov     	qword ptr [rsp + 0x18], rdx
+0x955a39	mov     	qword ptr [rsp + 0x20], 1
+0x955a42	mov     	qword ptr [rsp + 0x28], 1
+0x955a4b	call    	rax
+0x955a4d	mov     	rbp, qword ptr [rsp + 0x58]
+0x955a52	add     	rsp, 0x60
+0x955a56	ret     	
+0x955a57	lea     	rdi, [rdx + 8]
+0x955a5b	nop     	dword ptr [rax + rax]
+0x955a60	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955a65	jmp     	0x955a09
+0x955a67	call    	0x4d9ae0 ; time.Now
+0x955a6c	lea     	rax, [rip + 0x264058]
+0x955a73	mov     	qword ptr [rsp + 0x18], rax
+0x955a78	mov     	qword ptr [rsp + 0x20], 0x13
+0x955a81	call    	0x4cf300 ; time.Time.Format
+0x955a86	mov     	rax, qword ptr [rsp + 0x28]
+0x955a8b	mov     	rcx, qword ptr [rsp + 0x30]
+0x955a90	mov     	rdx, qword ptr [rsp + 0x40]
+0x955a95	mov     	qword ptr [rdx + 0x118], rcx
+0x955a9c	cmp     	dword ptr [rip + 0x956a7d], 0
+0x955aa3	jne     	0x955b07
+0x955aa5	mov     	qword ptr [rdx + 0x110], rax
+0x955aac	mov     	rax, qword ptr [rsp + 0x80]
+0x955ab4	mov     	qword ptr [rdx + 0xc0], rax
+0x955abb	cmp     	dword ptr [rip + 0x956a5e], 0
+0x955ac2	jne     	0x955aef
+0x955ac4	mov     	rax, qword ptr [rsp + 0x78]
+0x955ac9	mov     	qword ptr [rdx + 0xb8], rax
+0x955ad0	mov     	rax, qword ptr [rip + 0x834809]
+0x955ad7	mov     	qword ptr [rsp], rax
+0x955adb	mov     	qword ptr [rsp + 8], rdx
+0x955ae0	call    	0x863480 ; dbs.(*DbMysql).updateDeviceInfo
+0x955ae5	mov     	rbp, qword ptr [rsp + 0x58]
+0x955aea	add     	rsp, 0x60
+0x955aee	ret     	
+0x955aef	lea     	rdi, [rdx + 0xb8]
+0x955af6	mov     	rax, qword ptr [rsp + 0x78]
+0x955afb	nop     	dword ptr [rax + rax]
+0x955b00	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955b05	jmp     	0x955ad0
+0x955b07	lea     	rdi, [rdx + 0x110]
+0x955b0e	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955b13	jmp     	0x955aac
+0x955b15	call    	0x47bce0 ; runtime.morestack_noctxt
+0x955b1a	jmp     	0x955920
+0x955b1f	int3    	
+
+FUNCTION models.updateDeviceIdInDb start=0x955b20 end=0x955dc0 size=672
+0x955b20	mov     	rcx, qword ptr fs:[0xfffffffffffffff8]
+0x955b29	cmp     	rsp, qword ptr [rcx + 0x10]
+0x955b2d	jbe     	0x955d96
+0x955b33	sub     	rsp, 0x60
+0x955b37	mov     	qword ptr [rsp + 0x58], rbp
+0x955b3c	lea     	rbp, [rsp + 0x58]
+0x955b41	lea     	rax, [rip + 0x241a18]
+0x955b48	mov     	qword ptr [rsp], rax
+0x955b4c	call    	0x41bf40 ; runtime.newobject
+0x955b51	mov     	rax, qword ptr [rsp + 8]
+0x955b56	mov     	qword ptr [rsp + 0x40], rax
+0x955b5b	nop     	
+0x955b5c	mov     	rcx, qword ptr [rip + 0x83477d]
+0x955b63	mov     	qword ptr [rsp], rcx
+0x955b67	mov     	rcx, qword ptr [rsp + 0x68]
+0x955b6c	mov     	qword ptr [rsp + 8], rcx
+0x955b71	mov     	rcx, qword ptr [rsp + 0x70]
+0x955b76	mov     	qword ptr [rsp + 0x10], rcx
+0x955b7b	mov     	qword ptr [rsp + 0x18], rax
+0x955b80	call    	0x863c40 ; dbs.(*DbMysql).findDeviceInfoById
+0x955b85	mov     	rax, qword ptr [rsp + 0x20]
+0x955b8a	mov     	rcx, qword ptr [rsp + 0x28]
+0x955b8f	test    	rax, rax
+0x955b92	je      	0x955c67
+0x955b98	mov     	rax, qword ptr [rax + 0x18]
+0x955b9c	mov     	qword ptr [rsp], rcx
+0x955ba0	call    	rax
+0x955ba2	mov     	rax, qword ptr [rsp + 8]
+0x955ba7	mov     	qword ptr [rsp + 0x50], rax
+0x955bac	mov     	rcx, qword ptr [rsp + 0x10]
+0x955bb1	mov     	qword ptr [rsp + 0x38], rcx
+0x955bb6	lea     	rdx, [rip + 0x176ee3]
+0x955bbd	mov     	qword ptr [rsp], rdx
+0x955bc1	call    	0x41bf40 ; runtime.newobject
+0x955bc6	mov     	rax, qword ptr [rsp + 8]
+0x955bcb	mov     	qword ptr [rsp + 0x48], rax
+0x955bd0	mov     	rcx, qword ptr [rsp + 0x50]
+0x955bd5	mov     	qword ptr [rsp], rcx
+0x955bd9	mov     	rcx, qword ptr [rsp + 0x38]
+0x955bde	mov     	qword ptr [rsp + 8], rcx
+0x955be3	call    	0x418fa0 ; runtime.convTstring
+0x955be8	mov     	rax, qword ptr [rsp + 0x10]
+0x955bed	lea     	rcx, [rip + 0x17360c]
+0x955bf4	mov     	rdx, qword ptr [rsp + 0x48]
+0x955bf9	mov     	qword ptr [rdx], rcx
+0x955bfc	cmp     	dword ptr [rip + 0x95691d], 0
+0x955c03	jne     	0x955c57
+0x955c05	mov     	qword ptr [rdx + 8], rax
+0x955c09	mov     	rax, qword ptr [rip + 0x922970]
+0x955c10	mov     	rcx, qword ptr [rip + 0x922971]
+0x955c17	mov     	rax, qword ptr [rax + 0x48]
+0x955c1b	mov     	qword ptr [rsp], rcx
+0x955c1f	lea     	rcx, [rip + 0x269c6a]
+0x955c26	mov     	qword ptr [rsp + 8], rcx
+0x955c2b	mov     	qword ptr [rsp + 0x10], 0x19
+0x955c34	mov     	qword ptr [rsp + 0x18], rdx
+0x955c39	mov     	qword ptr [rsp + 0x20], 1
+0x955c42	mov     	qword ptr [rsp + 0x28], 1
+0x955c4b	call    	rax
+0x955c4d	mov     	rbp, qword ptr [rsp + 0x58]
+0x955c52	add     	rsp, 0x60
+0x955c56	ret     	
+0x955c57	lea     	rdi, [rdx + 8]
+0x955c5b	nop     	dword ptr [rax + rax]
+0x955c60	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955c65	jmp     	0x955c09
+0x955c67	call    	0x4d9ae0 ; time.Now
+0x955c6c	lea     	rax, [rip + 0x263e58]
+0x955c73	mov     	qword ptr [rsp + 0x18], rax
+0x955c78	mov     	qword ptr [rsp + 0x20], 0x13
+0x955c81	call    	0x4cf300 ; time.Time.Format
+0x955c86	mov     	rax, qword ptr [rsp + 0x28]
+0x955c8b	mov     	rcx, qword ptr [rsp + 0x30]
+0x955c90	mov     	rdx, qword ptr [rsp + 0x40]
+0x955c95	mov     	qword ptr [rdx + 0x118], rcx
+0x955c9c	cmp     	dword ptr [rip + 0x95687d], 0
+0x955ca3	jne     	0x955d85
+0x955ca9	mov     	qword ptr [rdx + 0x110], rax
+0x955cb0	mov     	rax, qword ptr [rsp + 0x80]
+0x955cb8	mov     	qword ptr [rdx + 0x18], rax
+0x955cbc	cmp     	dword ptr [rip + 0x95685d], 0
+0x955cc3	jne     	0x955d6e
+0x955cc9	mov     	rax, qword ptr [rsp + 0x78]
+0x955cce	mov     	qword ptr [rdx + 0x10], rax
+0x955cd2	mov     	rax, qword ptr [rsp + 0x90]
+0x955cda	mov     	qword ptr [rdx + 0xc0], rax
+0x955ce1	cmp     	dword ptr [rip + 0x956838], 0
+0x955ce8	jne     	0x955d58
+0x955cea	mov     	rax, qword ptr [rsp + 0x88]
+0x955cf2	mov     	qword ptr [rdx + 0xb8], rax
+0x955cf9	mov     	rax, qword ptr [rsp + 0xa0]
+0x955d01	mov     	qword ptr [rdx + 0x40], rax
+0x955d05	cmp     	dword ptr [rip + 0x956814], 0
+0x955d0c	jne     	0x955d45
+0x955d0e	mov     	rax, qword ptr [rsp + 0x98]
+0x955d16	mov     	qword ptr [rdx + 0x38], rax
+0x955d1a	mov     	rax, qword ptr [rsp + 0xa8]
+0x955d22	mov     	qword ptr [rdx + 0x48], rax
+0x955d26	mov     	rax, qword ptr [rip + 0x8345b3]
+0x955d2d	mov     	qword ptr [rsp], rax
+0x955d31	mov     	qword ptr [rsp + 8], rdx
+0x955d36	call    	0x863480 ; dbs.(*DbMysql).updateDeviceInfo
+0x955d3b	mov     	rbp, qword ptr [rsp + 0x58]
+0x955d40	add     	rsp, 0x60
+0x955d44	ret     	
+0x955d45	lea     	rdi, [rdx + 0x38]
+0x955d49	mov     	rax, qword ptr [rsp + 0x98]
+0x955d51	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955d56	jmp     	0x955d1a
+0x955d58	lea     	rdi, [rdx + 0xb8]
+0x955d5f	mov     	rax, qword ptr [rsp + 0x88]
+0x955d67	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955d6c	jmp     	0x955cf9
+0x955d6e	lea     	rdi, [rdx + 0x10]
+0x955d72	mov     	rax, qword ptr [rsp + 0x78]
+0x955d77	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955d7c	nop     	dword ptr [rax]
+0x955d80	jmp     	0x955cd2
+0x955d85	lea     	rdi, [rdx + 0x110]
+0x955d8c	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955d91	jmp     	0x955cb0
+0x955d96	call    	0x47bce0 ; runtime.morestack_noctxt
+0x955d9b	nop     	dword ptr [rax + rax]
+0x955da0	jmp     	0x955b20
+0x955da5	int3    	
+0x955da6	int3    	
+0x955da7	int3    	
+0x955da8	int3    	
+0x955da9	int3    	
+0x955daa	int3    	
+0x955dab	int3    	
+0x955dac	int3    	
+0x955dad	int3    	
+0x955dae	int3    	
+0x955daf	int3    	
+0x955db0	int3    	
+0x955db1	int3    	
+0x955db2	int3    	
+0x955db3	int3    	
+0x955db4	int3    	
+0x955db5	int3    	
+0x955db6	int3    	
+0x955db7	int3    	
+0x955db8	int3    	
+0x955db9	int3    	
+0x955dba	int3    	
+0x955dbb	int3    	
+0x955dbc	int3    	
+0x955dbd	int3    	
+0x955dbe	int3    	
+0x955dbf	int3    	
+
+FUNCTION models.updateDeviceIdInMem start=0x955dc0 end=0x955f40 size=384
+0x955dc0	mov     	rcx, qword ptr fs:[0xfffffffffffffff8]
+0x955dc9	cmp     	rsp, qword ptr [rcx + 0x10]
+0x955dcd	jbe     	0x955f2f
+0x955dd3	sub     	rsp, 0x48
+0x955dd7	mov     	qword ptr [rsp + 0x40], rbp
+0x955ddc	lea     	rbp, [rsp + 0x40]
+0x955de1	mov     	rax, qword ptr [rip + 0x834918]
+0x955de8	mov     	qword ptr [rsp], rax
+0x955dec	mov     	rax, qword ptr [rsp + 0x50]
+0x955df1	mov     	qword ptr [rsp + 8], rax
+0x955df6	mov     	rax, qword ptr [rsp + 0x58]
+0x955dfb	mov     	qword ptr [rsp + 0x10], rax
+0x955e00	call    	0x950aa0 ; models.(*VideoDeviceMgr).get
+0x955e05	mov     	rax, qword ptr [rsp + 0x18]
+0x955e0a	test    	rax, rax
+0x955e0d	je      	0x955f25
+0x955e13	mov     	qword ptr [rsp + 0x38], rax
+0x955e18	call    	0x4d9ae0 ; time.Now
+0x955e1d	lea     	rax, [rip + 0x263ca7]
+0x955e24	mov     	qword ptr [rsp + 0x18], rax
+0x955e29	mov     	qword ptr [rsp + 0x20], 0x13
+0x955e32	call    	0x4cf300 ; time.Time.Format
+0x955e37	mov     	rax, qword ptr [rsp + 0x28]
+0x955e3c	mov     	rcx, qword ptr [rsp + 0x30]
+0x955e41	mov     	rdx, qword ptr [rsp + 0x38]
+0x955e46	mov     	qword ptr [rdx + 0x118], rcx
+0x955e4d	cmp     	dword ptr [rip + 0x9566cc], 0
+0x955e54	jne     	0x955f11
+0x955e5a	mov     	qword ptr [rdx + 0x110], rax
+0x955e61	mov     	rax, qword ptr [rsp + 0x68]
+0x955e66	mov     	qword ptr [rdx + 0x18], rax
+0x955e6a	cmp     	dword ptr [rip + 0x9566af], 0
+0x955e71	jne     	0x955efe
+0x955e77	mov     	rax, qword ptr [rsp + 0x60]
+0x955e7c	mov     	qword ptr [rdx + 0x10], rax
+0x955e80	mov     	rax, qword ptr [rsp + 0x78]
+0x955e85	mov     	qword ptr [rdx + 0xc0], rax
+0x955e8c	cmp     	dword ptr [rip + 0x95668d], 0
+0x955e93	jne     	0x955eeb
+0x955e95	mov     	rax, qword ptr [rsp + 0x70]
+0x955e9a	mov     	qword ptr [rdx + 0xb8], rax
+0x955ea1	mov     	rax, qword ptr [rsp + 0x88]
+0x955ea9	mov     	qword ptr [rdx + 0x40], rax
+0x955ead	cmp     	dword ptr [rip + 0x95666c], 0
+0x955eb4	jne     	0x955ed8
+0x955eb6	mov     	rax, qword ptr [rsp + 0x80]
+0x955ebe	mov     	qword ptr [rdx + 0x38], rax
+0x955ec2	mov     	rax, qword ptr [rsp + 0x90]
+0x955eca	mov     	qword ptr [rdx + 0x48], rax
+0x955ece	mov     	rbp, qword ptr [rsp + 0x40]
+0x955ed3	add     	rsp, 0x48
+0x955ed7	ret     	
+0x955ed8	lea     	rdi, [rdx + 0x38]
+0x955edc	mov     	rax, qword ptr [rsp + 0x80]
+0x955ee4	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955ee9	jmp     	0x955ec2
+0x955eeb	lea     	rdi, [rdx + 0xb8]
+0x955ef2	mov     	rax, qword ptr [rsp + 0x70]
+0x955ef7	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955efc	jmp     	0x955ea1
+0x955efe	lea     	rdi, [rdx + 0x10]
+0x955f02	mov     	rax, qword ptr [rsp + 0x60]
+0x955f07	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955f0c	jmp     	0x955e80
+0x955f11	lea     	rdi, [rdx + 0x110]
+0x955f18	call    	0x47d960 ; runtime.gcWriteBarrier
+0x955f1d	nop     	dword ptr [rax]
+0x955f20	jmp     	0x955e61
+0x955f25	mov     	rbp, qword ptr [rsp + 0x40]
+0x955f2a	add     	rsp, 0x48
+0x955f2e	ret     	
+0x955f2f	call    	0x47bce0 ; runtime.morestack_noctxt
+0x955f34	jmp     	0x955dc0
+0x955f39	int3    	
+0x955f3a	int3    	
+0x955f3b	int3    	
+0x955f3c	int3    	
+0x955f3d	int3    	
+0x955f3e	int3    	
+0x955f3f	int3    	

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -175,8 +176,16 @@ func (c *ONVIFClient) GotoPreset(ctx context.Context, device DeviceConnection, p
 	return fmt.Errorf("%w: goto preset after rediscovery: %w", ErrONVIFRequest, lastErr)
 }
 
-// SendAuxiliaryCommand 按原webMims程序调用Device.SendAuxiliaryCommand，不附加PTZ ProfileToken。
+// SendAuxiliaryCommand 优先使用设备明确公布的PTZ辅助命令；未公布时保留原程序的Device调用兼容路径。
 func (c *ONVIFClient) SendAuxiliaryCommand(ctx context.Context, connection DeviceConnection, command string) error {
+	if err := c.sendPTZAuxiliaryCommand(ctx, connection, command); err == nil {
+		return nil
+	} else if errors.Is(err, ErrAuxiliaryUnsupported) {
+		// 未公布匹配的PTZ命令时继续尝试原程序使用的Device服务，兼容只实现该服务的设备。
+	} else if errors.Is(err, context.DeadlineExceeded) {
+		return fmt.Errorf("%w: %w", ErrONVIFRequest, err)
+	}
+
 	var lastErr error
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := ctx.Err(); err != nil {
@@ -200,7 +209,78 @@ func (c *ONVIFClient) SendAuxiliaryCommand(ctx context.Context, connection Devic
 			lastErr = err
 		}
 	}
+	if errors.Is(lastErr, ErrAuxiliaryUnsupported) {
+		return fmt.Errorf("%w: device auxiliary service rejected %q", ErrAuxiliaryUnsupported, command)
+	}
 	return fmt.Errorf("%w: send auxiliary command after rediscovery: %w", ErrONVIFRequest, lastErr)
+}
+
+// sendPTZAuxiliaryCommand 只在PTZ Node明确公布完全匹配的命令时发送，避免猜测厂家命令。
+func (c *ONVIFClient) sendPTZAuxiliaryCommand(ctx context.Context, connection DeviceConnection, command string) error {
+	session, err := c.session(ctx, connection)
+	if err != nil {
+		return err
+	}
+	response, err := session.device.CallMethod(onvifptz.GetNodes{})
+	if err != nil {
+		return fmt.Errorf("%w: get PTZ nodes: %w", ErrONVIFRequest, err)
+	}
+	body, err := readAndCloseONVIFResponse(ctx, response)
+	if err != nil {
+		return fmt.Errorf("%w: get PTZ nodes: %w", ErrONVIFRequest, err)
+	}
+	commands, err := decodeAuxiliaryCommands(body)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrONVIFRequest, err)
+	}
+	if !containsAuxiliaryCommand(commands, command) {
+		return fmt.Errorf("%w: PTZ node did not advertise %q", ErrAuxiliaryUnsupported, command)
+	}
+	request := onvifptz.SendAuxiliaryCommand{
+		ProfileToken:  session.profileToken,
+		AuxiliaryData: onvifxsd.AuxiliaryData(command),
+	}
+	if err := callAndCheck(ctx, session.device, request); err != nil {
+		if errors.Is(err, ErrAuxiliaryUnsupported) {
+			return err
+		}
+		return fmt.Errorf("%w: send PTZ auxiliary command: %w", ErrONVIFRequest, err)
+	}
+	return nil
+}
+
+// decodeAuxiliaryCommands 解析所有PTZ Node中的重复AuxiliaryCommands元素。
+func decodeAuxiliaryCommands(body []byte) ([]string, error) {
+	var envelope struct {
+		Body struct {
+			Response struct {
+				Nodes []struct {
+					Commands []string `xml:"AuxiliaryCommands"`
+				} `xml:"PTZNode"`
+			} `xml:"GetNodesResponse"`
+		} `xml:"Body"`
+	}
+	if err := xml.Unmarshal(body, &envelope); err != nil {
+		return nil, fmt.Errorf("decode PTZ auxiliary commands: %w", err)
+	}
+	result := make([]string, 0)
+	for _, node := range envelope.Body.Response.Nodes {
+		for _, command := range node.Commands {
+			if command = strings.TrimSpace(command); command != "" {
+				result = append(result, command)
+			}
+		}
+	}
+	return result, nil
+}
+
+func containsAuxiliaryCommand(commands []string, expected string) bool {
+	for _, command := range commands {
+		if command == expected {
+			return true
+		}
+	}
+	return false
 }
 
 // gotoPresetRequest 省略可选Speed节点，兼容不接受空Speed的海康、大华旧固件。
@@ -356,14 +436,23 @@ func readONVIFResponse(ctx context.Context, response *http.Response) ([]byte, er
 	if err != nil {
 		return nil, err
 	}
+	text := string(body)
+	if isAuxiliaryUnsupportedSOAP(text) {
+		return nil, ErrAuxiliaryUnsupported
+	}
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return nil, fmt.Errorf("camera returned HTTP %d", response.StatusCode)
 	}
-	text := string(body)
 	if strings.Contains(text, "<Fault") || strings.Contains(text, ":Fault") {
 		return nil, fmt.Errorf("camera returned SOAP fault")
 	}
 	return body, nil
+}
+
+// isAuxiliaryUnsupportedSOAP 只识别摄像机明确返回的“不支持辅助命令”，不暴露完整SOAP正文。
+func isAuxiliaryUnsupportedSOAP(body string) bool {
+	return strings.Contains(body, "AuxiliaryDataNotSupported") ||
+		strings.Contains(body, "The requested AuxiliaryCommand is not supported")
 }
 
 // connectionSignature 对连接信息做摘要，密码不会作为明文缓存键或日志字段出现。

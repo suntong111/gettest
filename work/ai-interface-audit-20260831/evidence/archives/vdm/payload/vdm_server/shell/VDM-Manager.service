@@ -1,0 +1,14 @@
+[Unit]
+Description=VDM Manager service
+#After=Docker-Manager.service
+#Requires=Docker-Manager.service
+ 
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/cloud/biliver/vdm_server/shell/VDM-Manager.sh start
+ExecStop=/cloud/biliver/vdm_server/shell/VDM-Manager.sh stop
+ExecReload=/cloud/biliver/vdm_server/shell/VDM-Manager.sh restart
+
+[Install]
+WantedBy=multi-user.target

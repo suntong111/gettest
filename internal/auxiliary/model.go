@@ -4,11 +4,12 @@ package auxiliary
 import "errors"
 
 var (
-	ErrInvalidParameter  = errors.New("invalid auxiliary parameter")
-	ErrDeviceNotFound    = errors.New("auxiliary device not found")
-	ErrUnsupportedDevice = errors.New("device does not use onvif")
-	ErrConnectionMissing = errors.New("onvif connection is incomplete")
-	ErrONVIFRequest      = errors.New("onvif auxiliary request failed")
+	ErrInvalidParameter     = errors.New("invalid auxiliary parameter")
+	ErrDeviceNotFound       = errors.New("auxiliary device not found")
+	ErrUnsupportedDevice    = errors.New("device does not use onvif")
+	ErrConnectionMissing    = errors.New("onvif connection is incomplete")
+	ErrAuxiliaryUnsupported = errors.New("camera auxiliary command is unsupported")
+	ErrONVIFRequest         = errors.New("onvif auxiliary request failed")
 )
 
 // CommandRequest 表示现有Vue控制雨刷或灯光时提交的参数。

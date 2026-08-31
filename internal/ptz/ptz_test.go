@@ -3,6 +3,7 @@ package ptz
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -42,6 +43,27 @@ func TestBuildVelocity(t *testing.T) {
 	}
 	if _, _, err := buildVelocity("up", 8); err == nil {
 		t.Fatal("speed outside 1..7 should fail")
+	}
+}
+
+// TestDecodeAuxiliaryCommands 验证多个PTZ Node和重复命令都会被完整解析。
+func TestDecodeAuxiliaryCommands(t *testing.T) {
+	body := []byte(`<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:tptz="http://www.onvif.org/ver20/ptz/wsdl" xmlns:tt="http://www.onvif.org/ver10/schema"><s:Body><tptz:GetNodesResponse><tptz:PTZNode token="1"><tt:AuxiliaryCommands>tt:Wiper|on</tt:AuxiliaryCommands><tt:AuxiliaryCommands>tt:Wiper|off</tt:AuxiliaryCommands></tptz:PTZNode><tptz:PTZNode token="2"><tt:AuxiliaryCommands>tt:IRLamper|off</tt:AuxiliaryCommands></tptz:PTZNode></tptz:GetNodesResponse></s:Body></s:Envelope>`)
+	commands, err := decodeAuxiliaryCommands(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(commands) != 3 || !containsAuxiliaryCommand(commands, "tt:Wiper|off") || !containsAuxiliaryCommand(commands, "tt:IRLamper|off") {
+		t.Fatalf("unexpected auxiliary commands: %#v", commands)
+	}
+}
+
+// TestReadONVIFResponseAuxiliaryUnsupported 验证设备SOAP Fault会保留为明确的不支持错误。
+func TestReadONVIFResponseAuxiliaryUnsupported(t *testing.T) {
+	response := &http.Response{StatusCode: http.StatusInternalServerError, Body: io.NopCloser(strings.NewReader(`<s:Fault><s:Subcode><s:Value>ter:AuxiliaryDataNotSupported</s:Value></s:Subcode><s:Reason><s:Text>The requested AuxiliaryCommand is not supported.</s:Text></s:Reason></s:Fault>`))}
+	_, err := readONVIFResponse(context.Background(), response)
+	if !errors.Is(err, ErrAuxiliaryUnsupported) {
+		t.Fatalf("expected ErrAuxiliaryUnsupported, got %v", err)
 	}
 }
 
@@ -261,5 +283,56 @@ func TestONVIFClientSendAuxiliaryCommand(t *testing.T) {
 	}
 	if strings.Contains(joined, "ProfileToken") {
 		t.Fatal("Device.SendAuxiliaryCommand must not include PTZ ProfileToken")
+	}
+}
+
+// TestONVIFClientSendPTZAuxiliaryCommand 验证设备公布命令时使用PTZ服务和真实ProfileToken。
+func TestONVIFClientSendPTZAuxiliaryCommand(t *testing.T) {
+	requests := make([]string, 0, 4)
+	var server *httptest.Server
+	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		requestBody := string(body)
+		requests = append(requests, requestBody)
+		w.Header().Set("Content-Type", "application/soap+xml")
+		switch r.URL.Path {
+		case "/onvif/device_service":
+			fmt.Fprintf(w, `<Envelope><Body><GetCapabilitiesResponse><Capabilities><Media><XAddr>%s/onvif/media_service</XAddr></Media><PTZ><XAddr>%s/onvif/ptz_service</XAddr></PTZ></Capabilities></GetCapabilitiesResponse></Body></Envelope>`, server.URL, server.URL)
+		case "/onvif/media_service":
+			fmt.Fprint(w, `<Envelope><Body><GetProfilesResponse><Profiles token="profile-aux"><Name>main</Name><PTZConfiguration token="ptz-config"/></Profiles></GetProfilesResponse></Body></Envelope>`)
+		case "/onvif/ptz_service":
+			if strings.Contains(requestBody, "GetNodes") {
+				fmt.Fprint(w, `<Envelope><Body><GetNodesResponse><PTZNode token="node-1"><AuxiliaryCommands>tt:Wiper|off</AuxiliaryCommands></PTZNode></GetNodesResponse></Body></Envelope>`)
+				return
+			}
+			fmt.Fprint(w, `<Envelope><Body><SendAuxiliaryCommandResponse><AuxiliaryResponse>tt:Wiper|off</AuxiliaryResponse></SendAuxiliaryCommandResponse></Body></Envelope>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	parsed, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host, port, found := strings.Cut(parsed.Host, ":")
+	if !found {
+		t.Fatal("test server has no port")
+	}
+	portNumber := 0
+	if _, err := fmt.Sscanf(port, "%d", &portNumber); err != nil {
+		t.Fatal(err)
+	}
+	connection := DeviceConnection{UUID: "device-ptz-auxiliary", IP: host, Port: portNumber, UserName: "admin", Password: "secret"}
+	client := NewONVIFClient(2 * time.Second)
+	if err := client.SendAuxiliaryCommand(context.Background(), connection, "tt:Wiper|off"); err != nil {
+		t.Fatalf("send PTZ auxiliary command failed: %v", err)
+	}
+	joined := strings.Join(requests, "\n")
+	for _, marker := range []string{"GetNodes", "SendAuxiliaryCommand", "profile-aux", "tt:Wiper|off"} {
+		if !strings.Contains(joined, marker) {
+			t.Fatalf("PTZ auxiliary SOAP request missing %s", marker)
+		}
 	}
 }

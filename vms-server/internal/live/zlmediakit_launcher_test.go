@@ -1,6 +1,7 @@
 package live
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +12,13 @@ import (
 func TestZLMediaKitLauncherStartAndStop(t *testing.T) {
 	var started, stopped bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/stat/livestat" {
+			if r.URL.Query().Get("room") != "live/sub-lan--camera-1" {
+				t.Fatalf("unexpected status room: %q", r.URL.Query().Get("room"))
+			}
+			_, _ = w.Write([]byte(`{"publishers":[{"key":"live/sub-lan--camera-1"}],"players":[]}`))
+			return
+		}
 		var request struct {
 			App  string `json:"app"`
 			Name string `json:"name"`
@@ -42,6 +50,10 @@ func TestZLMediaKitLauncherStartAndStop(t *testing.T) {
 	input, output := process.(MediaURLProvider).MediaURLs()
 	if input != "rtsp://media:8554/live/sub-lan--camera-1" || output != "rtsp://media:8554/live/ai-sub-lan--camera-1" {
 		t.Fatalf("unexpected AI URLs input=%q output=%q", input, output)
+	}
+	alive, err := process.(HealthProcess).Alive(context.Background())
+	if err != nil || !alive {
+		t.Fatalf("publisher health alive=%v err=%v", alive, err)
 	}
 	if err := process.Stop(); err != nil {
 		t.Fatal(err)

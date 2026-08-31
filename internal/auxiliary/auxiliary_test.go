@@ -1,6 +1,13 @@
 package auxiliary
 
-import "testing"
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+)
 
 // TestAllowedCommands 验证只接受原程序和现有Vue使用的四个辅助命令。
 func TestAllowedCommands(t *testing.T) {
@@ -14,6 +21,20 @@ func TestAllowedCommands(t *testing.T) {
 		if isAllowedCommand(command) {
 			t.Fatalf("expected command %q to be rejected", command)
 		}
+	}
+}
+
+// TestUnsupportedResponseContract 验证设备明确不支持时前端能直接收到具体中文原因。
+func TestUnsupportedResponseContract(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	recorder := httptest.NewRecorder()
+	context, _ := gin.CreateTestContext(recorder)
+	(&Handler{}).writeError(context, ErrAuxiliaryUnsupported)
+	if recorder.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("status=%d want=%d", recorder.Code, http.StatusUnprocessableEntity)
+	}
+	if body := recorder.Body.String(); !strings.Contains(body, "该摄像机不支持当前雨刷或灯光辅助控制") {
+		t.Fatalf("unexpected response body: %s", body)
 	}
 }
 

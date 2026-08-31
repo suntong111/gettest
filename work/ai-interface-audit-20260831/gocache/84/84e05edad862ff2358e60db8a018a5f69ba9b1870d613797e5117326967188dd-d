@@ -1,0 +1,22 @@
+# test log
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voice\47642440-c70b-4636-9726-7bbce0206dfb
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\.voicefiles-3060555676.tmp
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voice\47642440-c70b-4636-9726-7bbce0206dfb
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\.voicefiles-2802421797.tmp
+stat C:\Users\admin\AppData\Local\Temp\TestStoreLifecycleAndPersistence3423310092\001\voice\47642440-c70b-4636-9726-7bbce0206dfb
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestStoreRejectsOversize3931723809\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestStoreRejectsOversize3931723809\001
+stat C:\Users\admin\AppData\Local\Temp\TestStoreRejectsOversize3931723809\001
+open C:\Users\admin\AppData\Local\Temp\TestStoreRejectsOversize3931723809\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp\TestStoreRejectsOversize3931723809\001\voice\dd5cf354-4688-4de5-8cae-4d60ad2c0be3
+open C:\Users\admin\AppData\Local\Temp

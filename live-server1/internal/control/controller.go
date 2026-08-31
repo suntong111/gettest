@@ -71,6 +71,25 @@ func (c *Controller) Open(ctx context.Context, app, stream, source string) (Open
 		if existing.err != nil {
 			return OpenResult{}, existing.err
 		}
+		alive, err := c.client.IsReady(ctx, existing.Proxy)
+		if err != nil {
+			return OpenResult{}, err
+		}
+		if !alive {
+			replacement := &Session{App: app, Stream: stream, SourceDigest: digest, ready: make(chan struct{}), refs: existing.refs + 1}
+			c.mu.Lock()
+			if c.sessions[key] != existing {
+				c.mu.Unlock()
+				return c.Open(ctx, app, stream, source)
+			}
+			c.sessions[key] = replacement
+			c.mu.Unlock()
+			// ZLM 已经没有该 publisher；删除操作只针对这一条代理，失败也不阻止用原流名重建。
+			if existing.Proxy.Key != "" {
+				_ = c.client.DeletePull(context.Background(), existing.Proxy.Key)
+			}
+			return c.startSession(ctx, key, replacement, source, "restarted")
+		}
 		c.mu.Lock()
 		if c.sessions[key] == existing {
 			existing.refs++
@@ -81,8 +100,11 @@ func (c *Controller) Open(ctx context.Context, app, stream, source string) (Open
 	session := &Session{App: app, Stream: stream, SourceDigest: digest, ready: make(chan struct{}), refs: 1}
 	c.sessions[key] = session
 	c.mu.Unlock()
+	return c.startSession(ctx, key, session, source, "started")
+}
 
-	proxy, err := c.client.AddPull(ctx, stream, source)
+func (c *Controller) startSession(ctx context.Context, key string, session *Session, source, status string) (OpenResult, error) {
+	proxy, err := c.client.AddPull(ctx, session.Stream, source)
 	if err == nil {
 		err = c.client.WaitReady(ctx, proxy)
 	}
@@ -99,7 +121,7 @@ func (c *Controller) Open(ctx context.Context, app, stream, source string) (Open
 	if err != nil {
 		return OpenResult{}, err
 	}
-	return c.result(session, "started"), nil
+	return c.result(session, status), nil
 }
 
 func (c *Controller) Close(ctx context.Context, app, stream string) error {

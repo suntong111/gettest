@@ -1,0 +1,22 @@
+# test log
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001
+stat C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001\voice\f8e7ee4e-3a6a-4745-9459-bf1f85c7fadc
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001\.voicefiles-2969907898.tmp
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileLifecycleMatchesOriginalContract2890377506\001\.voicefiles-2017528016.tmp
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestPlayVoiceAndPlaybackContracts3215789182\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestPlayVoiceAndPlaybackContracts3215789182\001
+stat C:\Users\admin\AppData\Local\Temp\TestPlayVoiceAndPlaybackContracts3215789182\001
+open C:\Users\admin\AppData\Local\Temp\TestPlayVoiceAndPlaybackContracts3215789182\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestKnownUnsupportedMethodReturnsEmpty2001816981819\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestKnownUnsupportedMethodReturnsEmpty2001816981819\001
+stat C:\Users\admin\AppData\Local\Temp\TestKnownUnsupportedMethodReturnsEmpty2001816981819\001
+open C:\Users\admin\AppData\Local\Temp\TestKnownUnsupportedMethodReturnsEmpty2001816981819\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp

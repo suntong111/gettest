@@ -1,0 +1,19 @@
+[Unit]
+Description=WebMims live-server1 dynamic preferred-source route repair
+After=network.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/webmims/live-server1/route-repair.env
+ExecStart=/opt/webmims/live-server1/bin/repair_mirrored_routes
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_NETLINK AF_INET
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN

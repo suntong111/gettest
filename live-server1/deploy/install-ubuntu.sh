@@ -37,6 +37,8 @@ LOG_DIR="${BIN_DIR}/log"
 SERVICE_USER="webmims-zlm"
 CONTROLLER_SERVICE_FILE="/etc/systemd/system/webmims-live-server1.service"
 ZLM_SERVICE_FILE="/etc/systemd/system/webmims-live-server1-zlm.service"
+ROUTE_SERVICE_FILE="/etc/systemd/system/webmims-live-server1-route.service"
+ROUTE_TIMER_FILE="/etc/systemd/system/webmims-live-server1-route.timer"
 
 set_ini_value() {
   local section="$1"
@@ -148,6 +150,7 @@ install -m 0755 "${RELEASE_DIR}/MediaServer" "${BIN_DIR}/MediaServer"
 install -m 0755 "${BUILD_DIR}/live_main" "${BIN_DIR}/live_main"
 install -m 0755 "${PROJECT_DIR}/scripts/set-public-host.sh" "${BIN_DIR}/set_public_host"
 install -m 0755 "${PROJECT_DIR}/scripts/repair-mirrored-routes.sh" "${BIN_DIR}/repair_mirrored_routes"
+install -m 0644 "${PROJECT_DIR}/config/route-repair.env" "${CONFIG_DIR}/route-repair.env"
 install -m 0644 "${SOURCE_DIR}/default.pem" "${BIN_DIR}/default.pem"
 if [[ -d "${SOURCE_DIR}/www" ]]; then
   cp -a "${SOURCE_DIR}/www/." "${WWW_DIR}/"
@@ -225,13 +228,17 @@ chmod 0640 "${CONFIG_DIR}/runtime.env"
 echo "[7/8] 安装并启动ZLM与兼容控制层systemd服务"
 install -m 0644 "${PROJECT_DIR}/deploy/webmims-live-server1-zlm.service" "${ZLM_SERVICE_FILE}"
 install -m 0644 "${PROJECT_DIR}/deploy/webmims-live-server1.service" "${CONTROLLER_SERVICE_FILE}"
+install -m 0644 "${PROJECT_DIR}/deploy/webmims-live-server1-route.service" "${ROUTE_SERVICE_FILE}"
+install -m 0644 "${PROJECT_DIR}/deploy/webmims-live-server1-route.timer" "${ROUTE_TIMER_FILE}"
 systemctl daemon-reload
+systemctl enable --now webmims-live-server1-route.timer
 systemctl enable --now webmims-live-server1-zlm.service
 systemctl enable --now webmims-live-server1.service
 
 echo "[8/8] 检查服务和端口"
 systemctl --no-pager --full status webmims-live-server1-zlm.service
 systemctl --no-pager --full status webmims-live-server1.service
+systemctl --no-pager --full status webmims-live-server1-route.timer
 ss -lntup | grep -E ":(${ZLM_RTSP_PORT}|${ZLM_HTTP_PORT}|${ZLM_RTMP_PORT}|${ZLM_RTP_PROXY_PORT}|19001|19002|19003|16671)([[:space:]]|$)" || true
 
 echo "安装完成。API secret 保存在 ${CONFIG_FILE} 的 [api] secret，只允许后端读取。"

@@ -45,7 +45,7 @@ type fakeLauncher struct {
 func (l *fakeLauncher) Start(spec StartSpec) (Process, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	process := &fakeProcess{done: make(chan error, 1)}
+	process := &fakeProcess{done: make(chan error, 1), alive: true}
 	l.specs = append(l.specs, spec)
 	l.processes = append(l.processes, process)
 	return process, nil
@@ -55,11 +55,16 @@ func (l *fakeLauncher) Start(spec StartSpec) (Process, error) {
 type fakeProcess struct {
 	done chan error
 	once sync.Once
+	mu   sync.Mutex
+	alive bool
 }
 
 // Stop 结束模拟进程。
 func (p *fakeProcess) Stop() error {
 	p.once.Do(func() {
+		p.mu.Lock()
+		p.alive = false
+		p.mu.Unlock()
 		p.done <- nil
 		close(p.done)
 	})
@@ -68,6 +73,12 @@ func (p *fakeProcess) Stop() error {
 
 // Done 返回模拟退出通知。
 func (p *fakeProcess) Done() <-chan error { return p.done }
+
+func (p *fakeProcess) Alive(context.Context) (bool, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.alive, nil
+}
 
 // testConfig 创建不依赖文件的媒体地址配置。
 func testConfig() config.Config {
@@ -98,6 +109,33 @@ func TestOpenLiveAndClose(t *testing.T) {
 	}
 	if err := service.CloseLive(request); !errors.Is(err, ErrSessionNotFound) {
 		t.Fatalf("second close should report missing session: %v", err)
+	}
+}
+
+// TestStaleSessionRebuiltOnlyForCurrentStream 验证 VMS 不返回失效缓存且不会重启其他摄像机会话。
+func TestStaleSessionRebuiltOnlyForCurrentStream(t *testing.T) {
+	launcher := &fakeLauncher{}
+	service := NewService(testConfig(), staticResolver{source: "rtsp://camera/main"}, launcher, zap.NewNop())
+	first := LiveRequest{DeviceID: "device-1", UUID: "camera-1", ChannelID: 1, SubType: "sub", PushModel: "lan"}
+	second := LiveRequest{DeviceID: "device-2", UUID: "camera-2", ChannelID: 1, SubType: "sub", PushModel: "lan"}
+	if _, err := service.OpenLive(context.Background(), first); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.OpenLive(context.Background(), second); err != nil {
+		t.Fatal(err)
+	}
+	launcher.processes[0].mu.Lock()
+	launcher.processes[0].alive = false
+	launcher.processes[0].mu.Unlock()
+	if _, err := service.OpenLive(context.Background(), first); err != nil {
+		t.Fatal(err)
+	}
+	if len(launcher.specs) != 3 || launcher.specs[2].StreamName != first.StreamName() {
+		t.Fatalf("only stale camera should restart: %#v", launcher.specs)
+	}
+	alive, _ := launcher.processes[1].Alive(context.Background())
+	if !alive {
+		t.Fatal("healthy camera-2 process was stopped")
 	}
 }
 

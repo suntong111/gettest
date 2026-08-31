@@ -1,0 +1,14 @@
+[Unit]
+Description=NMM Manager service
+#After=Docker-Manager.service
+#Requires=Docker-Manager.service
+ 
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/cloud/biliver/nmm_server/shell/NMM-Manager.sh start
+ExecStop=/cloud/biliver/nmm_server/shell/NMM-Manager.sh stop
+ExecReload=/cloud/biliver/nmm_server/shell/NMM-Manager.sh restart
+
+[Install]
+WantedBy=multi-user.target

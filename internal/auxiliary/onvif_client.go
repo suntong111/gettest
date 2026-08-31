@@ -32,5 +32,8 @@ func (a *ONVIFCommanderAdapter) SendAuxiliaryCommand(ctx context.Context, device
 	if errors.Is(err, context.DeadlineExceeded) {
 		return context.DeadlineExceeded
 	}
+	if errors.Is(err, ptz.ErrAuxiliaryUnsupported) {
+		return ErrAuxiliaryUnsupported
+	}
 	return ErrONVIFRequest
 }

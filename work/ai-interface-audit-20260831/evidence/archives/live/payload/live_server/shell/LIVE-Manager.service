@@ -1,0 +1,14 @@
+[Unit]
+Description=LIVE Manager service
+#After=Docker-Manager.service
+#Requires=Docker-Manager.service
+ 
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/cloud/biliver/live_server/shell/LIVE-Manager.sh start
+ExecStop=/cloud/biliver/live_server/shell/LIVE-Manager.sh stop
+ExecReload=/cloud/biliver/live_server/shell/LIVE-Manager.sh restart
+
+[Install]
+WantedBy=multi-user.target

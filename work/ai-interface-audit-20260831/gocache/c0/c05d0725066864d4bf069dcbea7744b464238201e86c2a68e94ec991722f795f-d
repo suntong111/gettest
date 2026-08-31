@@ -1,0 +1,18 @@
+# test log
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestRecoveredEmptyContracts705552094\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestRecoveredEmptyContracts705552094\001
+open C:\Users\admin\AppData\Local\Temp\TestRecoveredEmptyContracts705552094\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestVoiceFileCRUD643175852\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestVoiceFileCRUD643175852\001
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileCRUD643175852\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileCRUD643175852\001\voice\2e6125e89cf211da6ae7ce78e7d80046
+open C:\Users\admin\AppData\Local\Temp\TestVoiceFileCRUD643175852\001\voicefiles.json.tmp
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestSampleValidation3329432181\001\voice
+stat C:\Users\admin\AppData\Local\Temp\TestSampleValidation3329432181\001
+open C:\Users\admin\AppData\Local\Temp\TestSampleValidation3329432181\001\voicefiles.json
+open C:\Users\admin\AppData\Local\Temp

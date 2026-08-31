@@ -173,6 +173,20 @@ func (c *Client) WaitReady(ctx context.Context, proxy Proxy) error {
 	}
 }
 
+// IsReady 只检查指定代理对应的 RTSP publisher，避免把内存中的代理记录误当成真实媒体。
+func (c *Client) IsReady(ctx context.Context, proxy Proxy) (bool, error) {
+	media, err := c.List(ctx, "rtsp", proxy.VHost, proxy.App, proxy.Stream)
+	if err != nil {
+		return false, err
+	}
+	for _, item := range media {
+		if item.VHost == proxy.VHost && item.App == proxy.App && item.Stream == proxy.Stream && hasVideo(item.Tracks) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func (c *Client) List(ctx context.Context, schema, vhost, app, stream string) ([]Media, error) {
 	values := url.Values{}
 	for key, value := range map[string]string{"schema": schema, "vhost": vhost, "app": app, "stream": stream} {

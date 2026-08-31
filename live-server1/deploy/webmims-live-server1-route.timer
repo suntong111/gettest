@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically verify WebMims preferred-source routes
+
+[Timer]
+OnBootSec=5s
+OnUnitActiveSec=5s
+AccuracySec=1s
+Unit=webmims-live-server1-route.service
+
+[Install]
+WantedBy=timers.target

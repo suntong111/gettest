@@ -1,0 +1,5 @@
+./driver.go
+./g711.go
+./hikvision_stub.go
+./driver_test.go
+./g711_test.go

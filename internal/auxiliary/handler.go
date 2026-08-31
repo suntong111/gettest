@@ -55,6 +55,11 @@ func (h *Handler) Execute(c *gin.Context) {
 		zap.Duration("duration", time.Since(started)),
 	}
 	if err != nil {
+		if errors.Is(err, ErrAuxiliaryUnsupported) {
+			h.log.Warn("auxiliary control unsupported", append(fields, zap.Error(err))...)
+			h.writeError(c, err)
+			return
+		}
 		h.log.Error("auxiliary control failed", append(fields, zap.Error(err))...)
 		h.writeError(c, err)
 		return
@@ -76,6 +81,8 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"msg": "设备ONVIF连接信息不完整"})
 	case errors.Is(err, context.DeadlineExceeded):
 		c.JSON(http.StatusGatewayTimeout, gin.H{"msg": "设备ONVIF请求超时"})
+	case errors.Is(err, ErrAuxiliaryUnsupported):
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"msg": "该摄像机不支持当前雨刷或灯光辅助控制"})
 	case errors.Is(err, ErrONVIFRequest):
 		c.JSON(http.StatusBadGateway, gin.H{"msg": "设备ONVIF辅助控制失败"})
 	default:

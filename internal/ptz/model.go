@@ -4,12 +4,13 @@ package ptz
 import "errors"
 
 var (
-	ErrInvalidParameter   = errors.New("invalid ptz parameter")
-	ErrDeviceNotFound     = errors.New("ptz device not found")
-	ErrUnsupportedDevice  = errors.New("device does not use onvif")
-	ErrConnectionMissing  = errors.New("onvif connection is incomplete")
-	ErrProfileUnavailable = errors.New("onvif media profile is unavailable")
-	ErrONVIFRequest       = errors.New("onvif request failed")
+	ErrInvalidParameter     = errors.New("invalid ptz parameter")
+	ErrDeviceNotFound       = errors.New("ptz device not found")
+	ErrUnsupportedDevice    = errors.New("device does not use onvif")
+	ErrConnectionMissing    = errors.New("onvif connection is incomplete")
+	ErrProfileUnavailable   = errors.New("onvif media profile is unavailable")
+	ErrAuxiliaryUnsupported = errors.New("onvif auxiliary command is unsupported")
+	ErrONVIFRequest         = errors.New("onvif request failed")
 )
 
 // MoveRequest 表示前端按下或松开云台按钮时提交的参数。

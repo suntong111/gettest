@@ -1,0 +1,14 @@
+[Unit]
+Description=WEBMIMS Manager service
+After=mysql.service
+Requires=mysql.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/cloud/biliver/webMims_server/shell/WEBMIMS-Manager.sh start
+ExecStop=/cloud/biliver/webMims_server/shell/WEBMIMS-Manager.sh stop
+ExecReload=/cloud/biliver/webMims_server/shell/WEBMIMS-Manager.sh restart
+
+[Install]
+WantedBy=multi-user.target

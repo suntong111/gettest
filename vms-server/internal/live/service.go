@@ -3,6 +3,7 @@ package live
 import (
 	"context"
 	"fmt"
+	"hash/fnv"
 	"net/url"
 	"strings"
 	"sync"
@@ -40,6 +41,7 @@ type Service struct {
 	log      *zap.Logger
 	mu       sync.RWMutex
 	sessions map[string]*Session
+	keyLocks [256]sync.Mutex
 }
 
 // NewService 创建独立VMS业务服务。
@@ -85,11 +87,31 @@ func (s *Service) OpenAnalysis(ctx context.Context, request AnalysisRequest) (Li
 // open 校验请求、解析真实输入并启动一个受管理的媒体会话。
 func (s *Service) open(ctx context.Context, request LiveRequest, aiModel string) (LiveResponse, error) {
 	key := request.SessionKey(aiModel)
+	keyLock := &s.keyLocks[sessionLockIndex(key)]
+	keyLock.Lock()
+	defer keyLock.Unlock()
 	s.mu.RLock()
 	existing := s.sessions[key]
 	s.mu.RUnlock()
 	if existing != nil {
-		return existing.Response, nil
+		if health, ok := existing.Process.(HealthProcess); ok {
+			alive, err := health.Alive(ctx)
+			if err != nil {
+				return LiveResponse{}, fmt.Errorf("%w: media status unavailable", ErrMediaUnavailable)
+			}
+			if alive {
+				return existing.Response, nil
+			}
+			s.mu.Lock()
+			if s.sessions[key] == existing {
+				delete(s.sessions, key)
+			}
+			s.mu.Unlock()
+			// 旧代理已失去 publisher；停止操作仅针对当前流，失败不阻止同名流重建。
+			_ = existing.Process.Stop()
+		} else {
+			return existing.Response, nil
+		}
 	}
 	sourceURL, err := s.resolver.Resolve(ctx, request)
 	if err != nil {
@@ -117,6 +139,12 @@ func (s *Service) open(ctx context.Context, request LiveRequest, aiModel string)
 	s.mu.Unlock()
 	go s.removeWhenExited(session)
 	return response, nil
+}
+
+func sessionLockIndex(key string) uint32 {
+	hash := fnv.New32a()
+	_, _ = hash.Write([]byte(key))
+	return hash.Sum32() % 256
 }
 
 // CloseLive 停止一个普通点播任务。

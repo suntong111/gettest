@@ -1,0 +1,10 @@
+# test log
+getenv GOTMPDIR
+stat C:\Users\admin\AppData\Local\Temp\TestUploadAndRead327325678\001
+open C:\Users\admin\AppData\Local\Temp\TestUploadAndRead327325678\001\.upload-357924945
+stat C:\Users\admin\AppData\Local\Temp\TestUploadAndRead327325678\001\479f3682908492c5a3e7d45927af7a95.png
+stat C:\Users\admin\AppData\Local\Temp\TestUploadAndRead327325678\001\479f3682908492c5a3e7d45927af7a95.png
+open C:\Users\admin\AppData\Local\Temp\TestUploadAndRead327325678\001\479f3682908492c5a3e7d45927af7a95.png
+open C:\Users\admin\AppData\Local\Temp
+getenv GOTMPDIR
+open C:\Users\admin\AppData\Local\Temp

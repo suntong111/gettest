@@ -1,0 +1,229 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "VMS服务RESTful控制接口,用于API接口测试和BUG调试.",
+    "version": "1.0.0",
+    "title": "VMS RESTful API",
+    "contact": {
+      "name": "to 比利弗研发中心",
+      "email": "zhangsunbo@biliver.com"
+    }
+  },
+  "basePath": "/vms",
+  "tags": [
+    {
+      "name": "debug",
+      "description": "服务内部调试"
+    },
+    {
+      "name": "live",
+      "description": "自定义组管理"
+    }
+  ],
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "paths": {
+    "/debug/log": {
+      "put": {
+        "tags": [
+          "debug"
+        ],
+        "summary": "设置日志级别",
+        "description": "",
+        "operationId": "putLogDebug",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "level",
+            "in": "query",
+            "description": "日志等级,debug|level",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "debug",
+              "info"
+            ]
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/debug/test": {
+      "get": {
+        "tags": [
+          "debug"
+        ],
+        "summary": "获取版本信息",
+        "description": "",
+        "operationId": "getVersionDebug",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "level",
+            "in": "query",
+            "description": "日志等级,version|video",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "version",
+              "video"
+            ]
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/live": {
+      "post": {
+        "tags": [
+          "live"
+        ],
+        "summary": "打开视频",
+        "description": "",
+        "operationId": "postLive",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "播放一路视频",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Live"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "live"
+        ],
+        "summary": "停止视频",
+        "description": "",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "query",
+            "description": "设备ID",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "description": "通道ID",
+            "type": "integer"
+          },
+          {
+            "name": "subtype",
+            "in": "query",
+            "description": "0:主码流 1:辅码流",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "securityDefinitions": {
+    "saasApiKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Subject-Saas"
+    }
+  },
+  "definitions": {
+    "Live": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "deviceId": {
+          "type": "integer",
+          "example": 60
+        },
+        "channelId": {
+          "type": "integer",
+          "example": 1
+        },
+        "subtype": {
+          "type": "integer",
+          "example": 0
+        }
+      }
+    }
+  }
+}

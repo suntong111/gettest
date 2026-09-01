@@ -1,0 +1,8 @@
+services:
+  vdm:
+    build:
+      context: ./vdm-server
+      dockerfile: Dockerfile.hikvision
+      additional_contexts:
+        hikvision_sdk: ${HIKVISION_SDK_SOURCE:?set HIKVISION_SDK_SOURCE}
+    image: webmims/vdm-hikvision:${IMAGE_TAG:-local}

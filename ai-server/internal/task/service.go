@@ -51,6 +51,15 @@ func (s *Service) Start(ctx context.Context, input StartRequest) (Result, error)
 	if input.JobID == "" || input.DeviceUUID == "" || (input.Mode != ModeServer && input.Mode != ModeBoard) {
 		return Result{}, ErrInvalidParameter
 	}
+	s.mu.RLock()
+	existing, running := s.runs[input.JobID]
+	s.mu.RUnlock()
+	if running {
+		if existing.DeviceUUID != input.DeviceUUID || existing.Mode != input.Mode {
+			return Result{}, ErrBindingMismatch
+		}
+		return existing, nil
+	}
 	item, err := s.repo.Find(ctx, input.JobID)
 	if err != nil {
 		return Result{}, err
@@ -126,4 +135,16 @@ func BuildResultStreamName(jobID string) string { return "ai-" + sanitize(jobID)
 func validRTSP(raw string) bool {
 	parsed, err := url.Parse(raw)
 	return err == nil && parsed.Scheme == "rtsp" && parsed.Host != ""
+}
+
+func sanitize(value string) string {
+	var result strings.Builder
+	for _, character := range strings.TrimSpace(value) {
+		if character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z' || character >= '0' && character <= '9' || character == '-' || character == '_' {
+			result.WriteRune(character)
+		} else {
+			result.WriteByte('_')
+		}
+	}
+	return result.String()
 }

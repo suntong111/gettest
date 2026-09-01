@@ -1,0 +1,20 @@
+FROM golang:1.22-bookworm AS builder
+
+WORKDIR /src
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -trimpath -ldflags="-s -w" -o /out/live-controller ./cmd/live-main
+
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10002 --create-home --home-dir /app livecontroller
+WORKDIR /app
+COPY --from=builder /out/live-controller /app/live-controller
+RUN mkdir -p /app/config && chown -R livecontroller:livecontroller /app
+USER livecontroller
+EXPOSE 16671 19001 19002 19003
+ENTRYPOINT ["/app/live-controller"]

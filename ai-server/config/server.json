@@ -3,10 +3,9 @@
   "serverIp": "0.0.0.0",
   "serverPort": 16634,
   "aiToken": "",
-  "subjectSaas": "webMims",
   "requestTimeout": "20s",
   "media": {
-    "manageBase": "http://127.0.0.1:10000",
+    "manageBase": "http://127.0.0.1:19003",
     "httpFlvBase": "https://127.0.0.1:39088",
     "hlsBase": "https://127.0.0.1:39088"
   },

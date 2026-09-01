@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-// Repository 复用原版设备、行为规则和报警表，不新增未经确认的业务表。
+// Repository 只读取现有设备和行为规则，不新增未经确认的业务表。
 type Repository struct{ db *sql.DB }
 
 // NewRepository 创建AI任务数据访问对象。

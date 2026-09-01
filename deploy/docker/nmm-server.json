@@ -1,0 +1,14 @@
+{
+  "appName": "nmm-docker",
+  "serverIp": "0.0.0.0",
+  "serverPort": 16666,
+  "logPath": "logs/server.log",
+  "dataDir": "data",
+  "uploadMaxBytes": 8388608,
+  "monitor": {
+    "enabled": false,
+    "intervalSeconds": 10,
+    "pingTimeoutSeconds": 1,
+    "mysqlDsn": ""
+  }
+}

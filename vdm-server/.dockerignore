@@ -1,0 +1,9 @@
+.git
+bin
+logs
+data
+*.log
+third_party/hikvision-sdk
+docs
+deploy
+scripts

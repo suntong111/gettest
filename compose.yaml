@@ -1,0 +1,245 @@
+name: webmims
+
+services:
+  zlm:
+    build:
+      context: ./live-server1
+      dockerfile: Dockerfile.zlm
+      additional_contexts:
+        zlm_source: ${ZLM_SOURCE:-https://gitee.com/xia-chu/ZLMediaKit.git#9f90548a67df0a9f1425a1c884186bf48eb7be21}
+    image: webmims/zlm:${IMAGE_TAG:-local}
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ZLM_MEDIA_SERVER_ID: ${ZLM_MEDIA_SERVER_ID:-webmims-zlm-1}
+      ZLM_HTTP_PORT: ${ZLM_HTTP_PORT:-18080}
+      ZLM_RTSP_PORT: ${ZLM_RTSP_PORT:-8554}
+      ZLM_RTMP_PORT: ${ZLM_RTMP_PORT:-11935}
+      ZLM_RTP_PROXY_PORT: ${ZLM_RTP_PROXY_PORT:-12000}
+      ZLM_RTP_PORT_RANGE: ${ZLM_RTP_PORT_RANGE:-32000-32999}
+    volumes:
+      - zlm_config:/opt/zlm/config
+      - zlm_www:/opt/zlm/www
+      - zlm_logs:/opt/zlm/log
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          secret=$$(cat /opt/zlm/config/api.secret) &&
+          curl --noproxy '*' -fsS --get
+          "http://127.0.0.1:${ZLM_HTTP_PORT:-18080}/index/api/getServerConfig"
+          --data-urlencode "secret=$$secret" >/dev/null
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+  live-controller:
+    build:
+      context: ./live-server1
+      dockerfile: Dockerfile.controller
+    image: webmims/live-controller:${IMAGE_TAG:-local}
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      LIVE_SERVER1_CONFIG: /app/config/server.conf
+      LIVE_SERVER1_ZLM_API_BASE: http://127.0.0.1:${ZLM_HTTP_PORT:-18080}
+      LIVE_SERVER1_ZLM_MEDIA_HTTP_BASE: http://127.0.0.1:${ZLM_HTTP_PORT:-18080}
+      LIVE_SERVER1_ZLM_SECRET_FILE: /opt/zlm-config/api.secret
+      LIVE_SERVER1_RTSP_PUBLIC_BASE: rtsp://${PUBLIC_HOST:?set PUBLIC_HOST}:${ZLM_RTSP_PORT:-8554}
+      LIVE_SERVER1_RTMP_PUBLIC_BASE: rtmp://${PUBLIC_HOST:?set PUBLIC_HOST}:${ZLM_RTMP_PORT:-11935}
+    volumes:
+      - ./live-server1/config/server.parallel.conf:/app/config/server.conf:ro
+      - zlm_config:/opt/zlm-config:ro
+    depends_on:
+      zlm:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "http://127.0.0.1:19003/stat/livestat"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+
+  vms:
+    build:
+      context: ./vms-server
+      dockerfile: Dockerfile
+    image: webmims/vms:${IMAGE_TAG:-local}
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      VMS_CONFIG: /app/config/server.json
+      VMS_SERVER_IP: 0.0.0.0
+      VMS_SERVER_PORT: ${VMS_PORT:-6633}
+      VMS_DEVICE_FILE: /app/config/devices.json
+      VMS_MEDIA_CONTROL_BASE: http://127.0.0.1:19003
+      VMS_PAAS_PUSH: ${PUBLIC_HOST:?set PUBLIC_HOST}:${ZLM_RTMP_PORT:-11935}
+      VMS_PAAS_PUSH_LAN: ${PUBLIC_HOST:?set PUBLIC_HOST}:${ZLM_RTMP_PORT:-11935}
+      VMS_PAAS_PULL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+      VMS_PAAS_PULL_LAN: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+    volumes:
+      - ./vms-server/config/server.json:/app/config/server.json:ro
+      - ./vms-server/config/devices.json:/app/config/devices.json:ro
+      - vms_logs:/app/logs
+    depends_on:
+      live-controller:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl --noproxy '*' -fsS http://127.0.0.1:$${VMS_SERVER_PORT}/vms/debug/test"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  vdm:
+    build:
+      context: ./vdm-server
+      dockerfile: Dockerfile
+    image: webmims/vdm:${IMAGE_TAG:-local}
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      VDM_CONFIG: /app/config/server.json
+      VDM_SERVER_IP: 0.0.0.0
+      VDM_SERVER_PORT: ${VDM_PORT:-16662}
+      VDM_HTTP_FLV_ADDR: 0.0.0.0:${VDM_MEDIA_PORT:-16663}
+      VDM_PULL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}/vdm-media
+      VDM_VOICE_DIR: /app/data/voice
+      VDM_METADATA_FILE: /app/data/voicefiles.json
+      VDM_HIKVISION_SDK_PATH: /opt/hikvision
+      VDM_FFMPEG_PATH: /usr/bin/ffmpeg
+    volumes:
+      - ./vdm-server/config/server.json:/app/config/server.json:ro
+      - vdm_data:/app/data
+      - vdm_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl --noproxy '*' -fsS http://127.0.0.1:$${VDM_SERVER_PORT}/vdm/voicefile"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  nmm:
+    build:
+      context: ./nmm-server
+      dockerfile: Dockerfile
+    image: webmims/nmm:${IMAGE_TAG:-local}
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      NMM_CONFIG: /app/config/server.json
+      NMM_PORT: 16666
+      NMM_MONITOR_ENABLED: ${NMM_MONITOR_ENABLED:-false}
+      NMM_MYSQL_DSN: ${NMM_MYSQL_DSN:-}
+    volumes:
+      - ./deploy/docker/nmm-server.json:/app/config/server.json:ro
+      - nmm_data:/app/data
+      - nmm_logs:/app/logs
+    networks:
+      - app-net
+    cap_add:
+      - NET_RAW
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:16666/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 8
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  webmims-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: webmims/api:${IMAGE_TAG:-local}
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      SERVER_ADDRESS: :8092
+      GIN_MODE: release
+      MYSQL_HOST: ${MYSQL_HOST:?set MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-webmimsdb}
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?set AUTH_SIGNING_KEY}
+      SCREEN_CONFIG_DIR: /app/data/screen-config
+      PHOTO_IMS_URLS: ${PHOTO_IMS_URLS:-}
+    volumes:
+      - webmims_data:/app/data
+    networks:
+      - app-net
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8092/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+  web-gateway:
+    build:
+      context: ./webconfigurationproject-main
+      dockerfile: Dockerfile
+    image: webmims/gateway:${IMAGE_TAG:-local}
+    environment:
+      VDM_PORT: ${VDM_PORT:-16662}
+      VDM_MEDIA_PORT: ${VDM_MEDIA_PORT:-16663}
+      LIVE_FLV_PORT: 19001
+      LIVE_HLS_PORT: 19002
+    ports:
+      - ${WEB_PORT:-8080}:80
+    volumes:
+      - ./deploy/nginx/webmims-docker.conf:/etc/nginx/templates/default.conf.template:ro
+    networks:
+      - app-net
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      webmims-api:
+        condition: service_healthy
+      live-controller:
+        condition: service_healthy
+      vdm:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  app-net:
+    driver: bridge
+
+volumes:
+  webmims_data:
+  vdm_data:
+  vdm_logs:
+  vms_logs:
+  nmm_data:
+  nmm_logs:
+  zlm_config:
+  zlm_www:
+  zlm_logs:

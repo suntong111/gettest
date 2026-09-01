@@ -1,195 +1,172 @@
 openapi: 3.0.3
 info:
-  title: WebMims AI/算法部门对接接口
-  version: 1.0.0
+  title: WebMims独立AI编排服务
+  version: 2.0.0
   description: |
-    ZLMediaKit迁移后的AI对接协议。原版升级包未提供外部AI HTTP协议，
-    因此本文档复用原版设备、行为规则和报警字段，并明确标注为新增适配接口。
+    WebMims以后调用的内部编排接口。当前只完整实现外接AI开发板RTSP接入。
+    服务器AI依赖AI部门正式HTTP协议，当前返回501，本文档不虚构对方接口字段。
 servers:
   - url: http://127.0.0.1:16634
-security:
-  - AIToken: []
 paths:
-  /ai/tasks:
+  /health:
     get:
-      tags: [AI算法对接]
-      summary: 查询启用的AI任务
-      description: AI服务启动、重连或定时对账时调用。只返回analysisType为2或3且行为规则enable为1的任务。
+      summary: 检查ai-server进程是否存活
+      security: []
       responses:
         '200':
-          description: 任务列表
+          description: 服务存活
+  /internal/ai/tasks:
+    post:
+      summary: 启动一条服务器或开发板分析任务
+      description: |
+        mode=board时校验现有行为规则，并调用live-server1创建单路RTSP拉流代理。
+        mode=server时返回501，直到AI部门提供正式HTTP协议。
+      security:
+        - ServiceToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+      responses:
+        '200':
+          description: 开发板结果流已经建立
           content:
             application/json:
               schema:
-                type: array
-                items: {$ref: '#/components/schemas/TaskSummary'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-  /ai/tasks/{jobId}:
+                $ref: '#/components/schemas/TaskResult'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '501':
+          description: 服务器AI协议尚未配置
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          $ref: '#/components/responses/Error'
+  /internal/ai/tasks/{jobId}:
+    parameters:
+      - name: jobId
+        in: path
+        required: true
+        description: s_mims_behavior_job.uuid
+        schema:
+          type: string
     get:
-      tags: [AI算法对接]
-      summary: 获取视频AI任务详情和RTSP地址
-      description: 仅analysisType=2支持。Gin会调用内部/vms/analysis准备输入流，并按ai-{jobId}分配输出流。
-      parameters:
-        - name: jobId
-          in: path
-          required: true
-          description: s_mims_behavior_job.uuid
-          schema: {type: string}
+      summary: 查询本进程已成功编排的任务
+      security:
+        - ServiceToken: []
       responses:
         '200':
-          description: 视频任务详情
+          description: 当前运行信息
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/TaskDetail'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422':
-          description: analysisType=3图片协议尚未确认，不能冒充RTSP视频任务
+              schema:
+                $ref: '#/components/schemas/TaskResult'
+        '404':
+          $ref: '#/components/responses/Error'
+    delete:
+      summary: 停止指定任务对应的单条开发板结果流
+      security:
+        - ServiceToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceUuid]
+              properties:
+                deviceUuid:
+                  type: string
+                  description: s_mims_device.uuid，用于校验任务归属
+      responses:
+        '200':
+          description: 已停止
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema:
+                type: object
+                required: [accepted]
+                properties:
+                  accepted:
+                    type: boolean
+        '404':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
         '502':
-          description: VMS或ZLM未能准备输入流
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
-  /ai/task/status:
-    post:
-      tags: [AI算法对接]
-      summary: AI上报任务状态
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/TaskStatusRequest'}
-      responses:
-        '200': {$ref: '#/components/responses/Accepted'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '409':
-          description: jobId与deviceUuid绑定不一致
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
-  /ai/alarm:
-    post:
-      tags: [AI算法对接]
-      summary: AI上报告警
-      description: 写入现有s_mims_task_data，随后由现有/ws链路推给前端。图片传输协议未确认，第一版拒绝非空imageBase64。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/AlarmRequest'}
-      responses:
-        '200': {$ref: '#/components/responses/Accepted'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '409':
-          description: 任务与设备绑定不一致
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
-    AIToken:
+    ServiceToken:
       type: apiKey
       in: header
       name: X-AI-Token
   responses:
-    Accepted:
-      description: 已接收
+    Error:
+      description: 请求失败
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Accepted'}
-    Unauthorized:
-      description: 未提供或提供了错误的AI服务令牌
-      content:
-        application/json:
-          schema: {$ref: '#/components/schemas/Error'}
-    NotFound:
-      description: 行为规则不存在
-      content:
-        application/json:
-          schema: {$ref: '#/components/schemas/Error'}
-    BadRequest:
-      description: 参数格式错误
-      content:
-        application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
-    TaskSummary:
+    StartRequest:
       type: object
-      required: [jobId, deviceUuid, jobType, analysisType, enable]
+      required: [jobId, deviceUuid, mode]
       properties:
-        jobId: {type: string, description: s_mims_behavior_job.uuid}
-        deviceUuid: {type: string, description: s_mims_device.uuid}
-        jobType: {type: string, description: 原版算法编码}
-        analysisType: {type: integer, enum: [2, 3]}
-        enable: {type: integer, enum: [1]}
-    TaskDetail:
-      allOf:
-        - {$ref: '#/components/schemas/TaskSummary'}
-        - type: object
-          required: [jobName, areaCoordinate, execWeek, execTime, illegalThreshold, illegalConfirm, repeatTime, sensitivity, inputRtspUrl, outputRtspUrl, statusCallbackUrl, alarmCallbackUrl]
-          properties:
-            jobName: {type: string}
-            areaCoordinate: {type: string, description: 原数据库保存的ROI JSON字符串}
-            execWeek: {type: string}
-            execTime: {type: string}
-            illegalThreshold: {type: integer}
-            illegalConfirm: {type: integer}
-            repeatTime: {type: integer}
-            sensitivity: {type: integer}
-            inputRtspUrl: {type: string, format: uri}
-            outputRtspUrl: {type: string, format: uri, description: "固定为rtsp://ZLM/live/ai-{jobId}"}
-            statusCallbackUrl: {type: string, format: uri}
-            alarmCallbackUrl: {type: string, format: uri}
-    TaskStatusRequest:
+        jobId:
+          type: string
+          description: 现有s_mims_behavior_job.uuid
+        deviceUuid:
+          type: string
+          description: 现有s_mims_device.uuid
+        mode:
+          type: string
+          enum: [server, board]
+          description: 分析执行位置；不等于analysisType
+        boardRtspUrl:
+          type: string
+          format: uri
+          description: mode=board时必填，由AI开发板提供的分析结果RTSP
+    TaskResult:
       type: object
-      required: [eventId, jobId, deviceUuid, status, inputStatus, inferenceStatus, outputStatus, timestamp]
+      required: [jobId, deviceUuid, mode, status]
       properties:
-        eventId: {type: string}
-        jobId: {type: string}
-        deviceUuid: {type: string}
-        status: {type: string, example: running}
-        inputStatus: {type: string, example: connected}
-        inferenceStatus: {type: string, example: running}
-        outputStatus: {type: string, example: publishing}
-        message: {type: string}
-        timestamp: {type: string, format: date-time}
-    DetectionBox:
-      type: object
-      properties:
-        x: {type: number, format: double}
-        y: {type: number, format: double}
-        w: {type: number, format: double}
-        h: {type: number, format: double}
-        score: {type: number, format: double}
-        class: {type: integer}
-    AlarmRequest:
-      type: object
-      required: [eventId, jobId, deviceUuid, jobType, createTime, alarmLevel]
-      properties:
-        eventId: {type: string, description: 同时作为报警幂等主键}
-        jobId: {type: string}
-        deviceUuid: {type: string}
-        jobType: {type: string}
-        createTime: {type: string, example: '2026-09-01 14:30:01'}
-        alarmLevel: {type: integer, minimum: 1}
-        boxes:
-          type: array
-          items: {$ref: '#/components/schemas/DetectionBox'}
-        content: {type: string}
-        imageBase64: {type: string, description: 图片存储协议确认前必须为空}
-        md5: {type: string}
-    Accepted:
-      type: object
-      required: [accepted, message]
-      properties:
-        accepted: {type: boolean, example: true}
-        message: {type: string}
+        jobId:
+          type: string
+        deviceUuid:
+          type: string
+        mode:
+          type: string
+          enum: [server, board]
+        status:
+          type: string
+          description: live-server1返回的真实状态
+        streamName:
+          type: string
+          description: 固定使用ai-{行为规则uuid}
+        rtmp:
+          type: string
+        httpFlv:
+          type: string
+        hls:
+          type: string
+        message:
+          type: string
     Error:
       type: object
       required: [code, msg]
       properties:
-        code: {type: string}
-        msg: {type: string}
+        code:
+          type: string
+        msg:
+          type: string

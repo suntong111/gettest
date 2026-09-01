@@ -32,7 +32,6 @@ type Config struct {
 	ServerIP       string      `json:"serverIp"`
 	ServerPort     int         `json:"serverPort"`
 	AIToken        string      `json:"aiToken"`
-	SubjectSaaS    string      `json:"subjectSaas"`
 	RequestTimeout string      `json:"requestTimeout"`
 	MySQL          MySQLConfig `json:"mysql"`
 	Media          MediaConfig `json:"media"`
@@ -54,7 +53,6 @@ func Load() (Config, error) {
 	}
 	applyString(&cfg.ServerIP, "AI_SERVER_IP")
 	applyString(&cfg.AIToken, "AI_INTEGRATION_TOKEN")
-	applyString(&cfg.SubjectSaaS, "AI_SUBJECT_SAAS")
 	applyString(&cfg.MySQL.Host, "MYSQL_HOST")
 	applyString(&cfg.MySQL.User, "MYSQL_USER")
 	applyString(&cfg.MySQL.Password, "MYSQL_PASSWORD")

@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1.7
+
+FROM golang:1.22-bookworm AS builder
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+COPY third_party/hikvision/include ./third_party/hikvision/include
+COPY --from=hikvision_sdk / /sdk-source
+RUN set -eux; \
+    if [ -f /sdk-source/libhcnetsdk.so ]; then sdk_lib=/sdk-source; \
+    elif [ -f '/sdk-source/库文件/libhcnetsdk.so' ]; then sdk_lib='/sdk-source/库文件'; \
+    else echo 'libhcnetsdk.so not found in hikvision_sdk build context' >&2; exit 1; fi; \
+    mkdir -p /opt/hikvision; \
+    cp -a "${sdk_lib}/." /opt/hikvision/; \
+    test -f /opt/hikvision/libhcnetsdk.so; \
+    LD_LIBRARY_PATH=/opt/hikvision:/opt/hikvision/HCNetSDKCom \
+      CGO_ENABLED=1 CGO_LDFLAGS=-L/opt/hikvision \
+      go test -tags hikvision ./...; \
+    CGO_ENABLED=1 CGO_LDFLAGS=-L/opt/hikvision \
+      go build -tags hikvision -buildvcs=false -trimpath -ldflags="-s -w" -o /out/vdm-server ./cmd/vdm
+
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl ffmpeg libstdc++6 tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10005 --create-home --home-dir /app vdm
+WORKDIR /app
+COPY --from=builder /out/vdm-server /app/vdm-server
+COPY --from=builder /opt/hikvision /opt/hikvision
+RUN mkdir -p /app/config /app/data/voice /app/logs \
+    && chown -R vdm:vdm /app /opt/hikvision
+ENV LD_LIBRARY_PATH=/opt/hikvision:/opt/hikvision/HCNetSDKCom
+USER vdm
+EXPOSE 16662 16663
+ENTRYPOINT ["/app/vdm-server"]

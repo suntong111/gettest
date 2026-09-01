@@ -1,0 +1,7 @@
+.git
+bin
+logs
+*.log
+*.exe
+deploy
+docs

@@ -1,0 +1,39 @@
+FROM ubuntu:24.04 AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+ARG UBUNTU_MIRROR=mirrors.aliyun.com
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu|http://${UBUNTU_MIRROR}/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://${UBUNTU_MIRROR}/ubuntu|g" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends build-essential ca-certificates cmake git libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY --from=zlm_source / /src/ZLMediaKit
+RUN set -eux; \
+    cmake -S /src/ZLMediaKit -B /src/ZLMediaKit/build \
+       -DCMAKE_BUILD_TYPE=Release \
+       -DENABLE_FFMPEG=OFF \
+       -DENABLE_WEBRTC=OFF \
+       -DENABLE_TESTS=OFF \
+       -DENABLE_API=OFF; \
+    cmake --build /src/ZLMediaKit/build --parallel "$(nproc)"
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ARG UBUNTU_MIRROR=mirrors.aliyun.com
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu|http://${UBUNTU_MIRROR}/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://${UBUNTU_MIRROR}/ubuntu|g" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl gosu libssl3 openssl tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10003 --create-home --home-dir /opt/zlm zlm
+WORKDIR /opt/zlm
+COPY --from=builder /src/ZLMediaKit/release/linux/Release/MediaServer /opt/zlm/MediaServer
+COPY --from=builder /src/ZLMediaKit/default.pem /opt/zlm/default.pem
+COPY --from=builder /src/ZLMediaKit/conf/config.ini /opt/zlm/config.ini.default
+COPY --from=builder /src/ZLMediaKit/www /opt/zlm/www
+COPY deploy/docker/zlm-entrypoint.sh /usr/local/bin/zlm-entrypoint
+RUN chmod 0755 /usr/local/bin/zlm-entrypoint \
+    && mkdir -p /opt/zlm/config /opt/zlm/log /opt/zlm/www \
+    && chown -R zlm:zlm /opt/zlm
+EXPOSE 8554 11935 12000 18080
+ENTRYPOINT ["/usr/local/bin/zlm-entrypoint"]

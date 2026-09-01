@@ -1,0 +1,17 @@
+[Unit]
+Description=WebMims independent AI integration service
+After=network-online.target mysql.service vms-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/webmims/ai-server
+Environment=AI_SERVER_CONFIG=/opt/webmims/ai-server/config/server.json
+EnvironmentFile=-/etc/webmims/ai-server.env
+ExecStart=/opt/webmims/ai-server/bin/ai-server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

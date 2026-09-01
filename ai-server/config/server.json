@@ -1,0 +1,20 @@
+{
+  "appName": "ai-server",
+  "serverIp": "0.0.0.0",
+  "serverPort": 16634,
+  "aiToken": "",
+  "subjectSaas": "webMims",
+  "requestTimeout": "20s",
+  "media": {
+    "manageBase": "http://127.0.0.1:10000",
+    "httpFlvBase": "https://127.0.0.1:39088",
+    "hlsBase": "https://127.0.0.1:39088"
+  },
+  "mysql": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "root",
+    "password": "",
+    "database": "webmimsdb"
+  }
+}

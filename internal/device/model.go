@@ -40,6 +40,15 @@ type ListResult struct {
 	DeviceInfoList []Device `json:"deviceInfoList"`
 }
 
+// ProbeDevice 是执行 ONVIF 在线检测所需的最小设备连接信息。
+type ProbeDevice struct {
+	UUID     string
+	IP       string
+	Port     int
+	UserName string
+	Password string
+}
+
 // SaveInput 表示设备新增和修改接口共用的前端表单参数。
 type SaveInput struct {
 	UUID         string `json:"uuid"`

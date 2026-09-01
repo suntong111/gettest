@@ -69,6 +69,43 @@ func (r *Repository) Exists(ctx context.Context, uuid string) (bool, error) {
 	return count > 0, nil
 }
 
+// ListProbeDevices 读取需要通过 ONVIF 检测的摄像机连接信息。
+func (r *Repository) ListProbeDevices(ctx context.Context) ([]ProbeDevice, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT uuid,COALESCE(ip,''),COALESCE(port,0),
+COALESCE(userName,''),COALESCE(password,'') FROM s_mims_device WHERE protocolType='onvif'`)
+	if err != nil {
+		return nil, fmt.Errorf("query devices for ONVIF probe: %w", err)
+	}
+	defer rows.Close()
+
+	devices := make([]ProbeDevice, 0)
+	for rows.Next() {
+		var item ProbeDevice
+		if err := rows.Scan(&item.UUID, &item.IP, &item.Port, &item.UserName, &item.Password); err != nil {
+			return nil, fmt.Errorf("scan device for ONVIF probe: %w", err)
+		}
+		devices = append(devices, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate devices for ONVIF probe: %w", err)
+	}
+	return devices, nil
+}
+
+// UpdateProbeResult 保存 ONVIF 检测得到的序列号和在线状态。
+func (r *Repository) UpdateProbeResult(ctx context.Context, uuid, deviceID, status string) error {
+	var err error
+	if deviceID == "" {
+		_, err = r.db.ExecContext(ctx, `UPDATE s_mims_device SET status=? WHERE uuid=?`, status, uuid)
+	} else {
+		_, err = r.db.ExecContext(ctx, `UPDATE s_mims_device SET deviceId=?,status=? WHERE uuid=?`, deviceID, status, uuid)
+	}
+	if err != nil {
+		return fmt.Errorf("update ONVIF probe result: %w", err)
+	}
+	return nil
+}
+
 // PlaceExists 判断设备表单选择的区域是否存在。
 func (r *Repository) PlaceExists(ctx context.Context, placeID string) (bool, error) {
 	var count int

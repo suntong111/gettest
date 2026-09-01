@@ -8,3 +8,6 @@
 .vendor-inspection/
 .cache/
 bin/
+.tmp_upgrade_inspect/
+work/*/gocache/
+work/*/gopath/

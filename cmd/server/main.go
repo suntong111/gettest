@@ -160,6 +160,7 @@ func main() {
 	runtimeContext, stopRuntime := context.WithCancel(context.Background())
 	defer stopRuntime()
 	go realtimeLogic.Run(runtimeContext)
+	go device.RunOnlineCheck(runtimeContext, deviceRepo, cfg.ONVIF.RequestTimeout, log)
 	server := &http.Server{Addr: cfg.Server.Address, Handler: engine, ReadHeaderTimeout: 5 * time.Second}
 
 	go func() {

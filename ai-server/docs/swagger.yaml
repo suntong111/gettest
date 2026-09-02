@@ -20,9 +20,7 @@ paths:
       summary: 启动一条服务器或开发板分析任务
       description: |
         mode=board时校验现有行为规则，并调用live-server1创建单路RTSP拉流代理。
-        mode=server时返回501，直到AI部门提供正式HTTP协议。
-      security:
-        - ServiceToken: []
+        mode=server已按旧WebMims证据准备包含设备/NVR取流参数的12字段请求；AI部门正式URL、方法和鉴权未配置时返回501。
       requestBody:
         required: true
         content:
@@ -38,14 +36,12 @@ paths:
                 $ref: '#/components/schemas/TaskResult'
         '400':
           $ref: '#/components/responses/Error'
-        '401':
-          $ref: '#/components/responses/Error'
         '409':
           $ref: '#/components/responses/Error'
         '422':
           $ref: '#/components/responses/Error'
         '501':
-          description: 服务器AI协议尚未配置
+          description: 服务器AI正式URL、方法或鉴权尚未配置
           content:
             application/json:
               schema:
@@ -62,8 +58,6 @@ paths:
           type: string
     get:
       summary: 查询本进程已成功编排的任务
-      security:
-        - ServiceToken: []
       responses:
         '200':
           description: 当前运行信息
@@ -75,8 +69,6 @@ paths:
           $ref: '#/components/responses/Error'
     delete:
       summary: 停止指定任务对应的单条开发板结果流
-      security:
-        - ServiceToken: []
       requestBody:
         required: true
         content:
@@ -106,11 +98,6 @@ paths:
         '502':
           $ref: '#/components/responses/Error'
 components:
-  securitySchemes:
-    ServiceToken:
-      type: apiKey
-      in: header
-      name: X-AI-Token
   responses:
     Error:
       description: 请求失败

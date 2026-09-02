@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+
+	"webmims-ai-server/internal/algorithm"
 )
 
 var (
@@ -32,15 +34,17 @@ type MediaController interface {
 
 // Service 只负责任务编排；它不读取或转发视频字节。
 type Service struct {
-	repo  TaskRepository
-	media MediaController
-	mu    sync.RWMutex
-	runs  map[string]Result
+	repo             TaskRepository
+	media            MediaController
+	algorithmMapping map[string]string
+	mu               sync.RWMutex
+	runs             map[string]Result
 }
 
 // NewService 创建独立AI任务编排服务。
-func NewService(repo TaskRepository, media MediaController) *Service {
-	return &Service{repo: repo, media: media, runs: make(map[string]Result)}
+// algorithmMapping复用旧MIMS的jobType到analysis转换；服务器AI的HTTP发送器待正式接口确认后再注入。
+func NewService(repo TaskRepository, media MediaController, algorithmMapping map[string]string) *Service {
+	return &Service{repo: repo, media: media, algorithmMapping: algorithmMapping, runs: make(map[string]Result)}
 }
 
 // Start 按执行位置启动任务。服务器模式在AI正式HTTP合同到位前明确拒绝，不伪造调用。
@@ -74,6 +78,10 @@ func (s *Service) Start(ctx context.Context, input StartRequest) (Result, error)
 		return Result{}, ErrUnsupportedAnalysis
 	}
 	if input.Mode == ModeServer {
+		if _, err := s.prepareServerStartRequest(item); err != nil {
+			return Result{}, err
+		}
+		// 本批只把旧MIMS字段语义组装到内部合同；AI部门HTTP合同审核前不发送请求。
 		return Result{}, ErrProviderPending
 	}
 	if !validRTSP(input.BoardRTSPURL) {
@@ -89,6 +97,12 @@ func (s *Service) Start(ctx context.Context, input StartRequest) (Result, error)
 	s.runs[input.JobID] = result
 	s.mu.Unlock()
 	return result, nil
+}
+
+// prepareServerStartRequest 按旧MIMS映射、NVR覆盖和结果端口规则生成AI启动请求。
+// 返回结构包含旧版已证实的设备取流参数；本方法不发送HTTP，也不启动算法。
+func (s *Service) prepareServerStartRequest(detail Detail) (algorithm.StartRequest, error) {
+	return BuildAlgorithmStartRequest(detail, s.algorithmMapping)
 }
 
 // Get 返回本进程已成功编排的任务状态，不把数据库启用误报成媒体已就绪。
@@ -132,11 +146,13 @@ func (s *Service) Stop(ctx context.Context, jobID, deviceUUID string) error {
 // BuildResultStreamName 使用现有行为规则UUID形成唯一结果流名。
 func BuildResultStreamName(jobID string) string { return "ai-" + sanitize(jobID) }
 
+// validRTSP 判断地址是否是包含主机信息的RTSP URL。
 func validRTSP(raw string) bool {
 	parsed, err := url.Parse(raw)
 	return err == nil && parsed.Scheme == "rtsp" && parsed.Host != ""
 }
 
+// sanitize 将任务标识转换成ZLM可使用的稳定流名称片段。
 func sanitize(value string) string {
 	var result strings.Builder
 	for _, character := range strings.TrimSpace(value) {

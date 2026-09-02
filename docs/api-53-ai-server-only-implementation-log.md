@@ -3,6 +3,8 @@
 > 实施日期：2026-09-01  
 > 实施范围：只修改`ai-server/`并新增本文档  
 > 未修改范围：根WebMims、前端、`vms-server`、`live-server1`、ZLM、Nginx、数据库和系统服务
+>
+> <span style="color:#d32f2f"><strong>2026-09-02纠正：ai-server已删除X-AI-Token；服务器模式已按旧WebMims证据生成包含设备/NVR取流参数的12字段请求。真实AI URL、方法、鉴权和响应仍待确认，因此尚不发送HTTP。后续状态以《按MIMS语义复用AI/算法链路的完整改造方案》第23.5节为准。</strong></span>
 
 ## 1. 本次完成结果
 
@@ -13,7 +15,7 @@
 | 模式 | 状态 | 行为 |
 |---|---|---|
 | 外接AI开发板 | 已实现并通过自动化测试 | 接收开发板结果RTSP，调用现有`live-server1 /control/pull`建立单流ZLM代理，返回`rtmp/httpFlv/hls` |
-| 服务器AI程序 | 保留入口但未伪造协议 | 数据库规则校验通过后返回`501 AI_PROVIDER_CONTRACT_PENDING`，等待AI部门正式HTTP接口 |
+| 服务器AI程序 | 12字段准备已完成，发送待协议 | 数据库规则校验后按旧MIMS生成设备/NVR取流请求，再返回`501 AI_PROVIDER_CONTRACT_PENDING` |
 | AI报警/状态回调 | 本次未实现 | AI部门未提供真实协议，旧猜测路由已从Gin路由中移除 |
 
 本次没有宣称前端已经能播放AI结果。根WebMims尚未调用新接口，`/webMims/video`也尚未选择AI流。
@@ -38,20 +40,13 @@ AI部门最新说明是Go主动把地址和配置发送给其服务器程序，�
 
 ## 3. 已实现接口
 
-除`GET /health`外，接口使用服务间请求头：
-
-```http
-X-AI-Token: <AI_INTEGRATION_TOKEN>
-```
-
-该令牌不是前端用户登录Token，也不要求AI开发板登录Web页面。
+当前内部任务接口不要求`X-AI-Token`。因此服务必须只监听或暴露在受限网络；未来AI出站接口是否需要鉴权，严格等待AI部门合同。
 
 ### 3.1 启动开发板结果流
 
 ```http
 POST /internal/ai/tasks
 Content-Type: application/json
-X-AI-Token: <服务间令牌>
 ```
 
 ```json

@@ -2,8 +2,18 @@
   "appName": "ai-server",
   "serverIp": "0.0.0.0",
   "serverPort": 16634,
-  "aiToken": "",
   "requestTimeout": "20s",
+  "algorithmMapping": {
+    "区域入侵": "border",
+    "安全帽检测": "safehat",
+    "大块煤检测": "block",
+    "堆煤检测": "heapblock",
+    "护帮检测": "sprag",
+    "护帮分级": "sprag_fold",
+    "皮带站人": "belt",
+    "异物石块": "impurity",
+    "刮板机检测": "chain"
+  },
   "media": {
     "manageBase": "http://127.0.0.1:19003",
     "httpFlvBase": "https://127.0.0.1:39088",

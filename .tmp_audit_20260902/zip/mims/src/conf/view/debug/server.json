@@ -1,0 +1,1110 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "ADU服务RESTful控制接口,用于API接口测试和BUG调试.",
+    "version": "1.0.0",
+    "title": "ADU RESTful API",
+    "contact": {
+      "name": "to 软件研发中心/融合通信开发部",
+      "email": "zhang_sunbo@dahuatech.com"
+    }
+  },
+  "basePath": "/adu",
+  "tags": [
+    {
+      "name": "debug",
+      "description": "服务内部调试"
+    },
+    {
+      "name": "group",
+      "description": "自定义组管理"
+    },
+    {
+      "name": "member",
+      "description": "自定义成员管理"
+    },
+    {
+      "name": "phone",
+      "description": "话机管理"
+    },
+    {
+      "name": "gateway",
+      "description": "网关管理"
+    },
+    {
+      "name": "route",
+      "description": "路由管理"
+    },
+    {
+      "name": "record",
+      "description": "录音管理"
+    },
+    {
+      "name": "dispatcher",
+      "description": "调度台管理"
+    }
+  ],
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "paths": {
+    "/debug/log": {
+      "put": {
+        "tags": [
+          "debug"
+        ],
+        "summary": "设置日志级别",
+        "description": "",
+        "operationId": "putLogDebug",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "level",
+            "in": "query",
+            "description": "日志等级,debug|level",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "debug",
+              "info"
+            ]
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/debug/version": {
+      "get": {
+        "tags": [
+          "debug"
+        ],
+        "summary": "获取版本信息",
+        "description": "",
+        "operationId": "getVersionDebug",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/group": {
+      "post": {
+        "tags": [
+          "group"
+        ],
+        "summary": "添加一个自定义组",
+        "description": "",
+        "operationId": "addGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "添加一个自定义组参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Group"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "group"
+        ],
+        "summary": "更新一个自定义组",
+        "description": "",
+        "operationId": "updateGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "更新一个自定义组参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Group"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/group/{groupId}": {
+      "delete": {
+        "tags": [
+          "group"
+        ],
+        "summary": "删除一个自定义组",
+        "description": "",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "description": "删除一个自定义组",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/group/list": {
+      "get": {
+        "tags": [
+          "group"
+        ],
+        "summary": "查询自定义组",
+        "description": "",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "required": true,
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": true,
+            "type": "integer",
+            "default": 5
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "自定义组类型,参数0|1",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/group/member": {
+      "post": {
+        "tags": [
+          "member"
+        ],
+        "summary": "添加自定义组成员1",
+        "description": "支持批量添加",
+        "operationId": "addGroupMember",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "添加自定义组成员",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GroupMemberReq"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "member"
+        ],
+        "summary": "删除自定义组成员",
+        "description": "",
+        "operationId": "deleteGroupMember",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "query",
+            "description": "自定义组ID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "memberId",
+            "in": "query",
+            "description": "成员ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "member"
+        ],
+        "summary": "查询自定义组成员",
+        "description": "",
+        "operationId": "getGroupMember",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "required": true,
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": true,
+            "type": "integer",
+            "default": 5
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/phone": {
+      "post": {
+        "tags": [
+          "phone"
+        ],
+        "summary": "增加一个话机",
+        "description": "",
+        "operationId": "addPhone",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "添加一组话机参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PhoneReq"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "phone"
+        ],
+        "summary": "增加一个话机",
+        "description": "",
+        "operationId": "putPhone",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "修改一组话机参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PhoneReq"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "phone"
+        ],
+        "summary": "获取一组话机参数",
+        "description": "",
+        "operationId": "getPhone",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "required": true,
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": true,
+            "type": "integer",
+            "default": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 OK",
+            "schema": {
+              "$ref": "#/definitions/Phone"
+            }
+          },
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/record": {
+      "get": {
+        "tags": [
+          "record"
+        ],
+        "summary": "获取录音",
+        "description": "",
+        "operationId": "getRecord",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "required": true,
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": true,
+            "type": "integer",
+            "default": 5
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "通话类型session|conference",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "callId",
+            "in": "query",
+            "description": "会议ID或者呼叫ID",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "description": "开始时间",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "description": "结束时间",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/record/{id}": {
+      "delete": {
+        "tags": [
+          "record"
+        ],
+        "summary": "删除一条录音",
+        "description": "",
+        "operationId": "deleteRecord",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "录音ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/dispatch": {
+      "post": {
+        "tags": [
+          "dispatcher"
+        ],
+        "summary": "添加一个调度台",
+        "description": "",
+        "operationId": "postDispatcher",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "调度台参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Dispatcher"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "dispatcher"
+        ],
+        "summary": "修改一个调度台",
+        "description": "",
+        "operationId": "putDispatcher",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "调度台参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Dispatcher"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "dispatcher"
+        ],
+        "summary": "查询调度台",
+        "description": "",
+        "operationId": "getDispatcher",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "required": true,
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": true,
+            "type": "integer",
+            "default": 5
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    },
+    "/dispatch/{id}": {
+      "delete": {
+        "tags": [
+          "dispatcher"
+        ],
+        "summary": "删除一个调度台",
+        "description": "",
+        "operationId": "deleteDispatcher",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "调度台ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Client Argument Invalid"
+          },
+          "500": {
+            "description": "Server Internal Error"
+          }
+        },
+        "security": [
+          {
+            "saasApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "securityDefinitions": {
+    "saasApiKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Subject-Saas"
+    }
+  },
+  "definitions": {
+    "Group": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": ""
+        },
+        "name": {
+          "type": "string",
+          "example": "name1"
+        },
+        "type": {
+          "type": "integer",
+          "example": 1
+        },
+        "userId": {
+          "type": "string",
+          "example": "userId1"
+        },
+        "parentId": {
+          "type": "string",
+          "example": "parentId1"
+        }
+      }
+    },
+    "GroupMember": {
+      "type": "object",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "example": ""
+        },
+        "deviceCode": {
+          "type": "string",
+          "example": "deviceCode1"
+        },
+        "deviceId": {
+          "type": "string",
+          "example": "deviceId1"
+        },
+        "saasId": {
+          "type": "string",
+          "example": "saas1"
+        },
+        "paasId": {
+          "type": "string",
+          "example": "paas1"
+        }
+      }
+    },
+    "GroupMemberReq": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 2
+        },
+        "member": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GroupMember"
+          }
+        }
+      }
+    },
+    "PhoneReq": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Phone"
+          }
+        }
+      }
+    },
+    "Phone": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "example": "orgId1"
+        },
+        "deviceCode": {
+          "type": "string",
+          "example": "deviceCode1"
+        },
+        "deviceId": {
+          "type": "string",
+          "example": "deviceId1"
+        },
+        "paasId": {
+          "type": "string",
+          "example": "paasId1"
+        },
+        "name": {
+          "type": "string",
+          "example": "name1"
+        },
+        "number": {
+          "type": "string",
+          "example": "number1"
+        },
+        "password": {
+          "type": "string",
+          "example": "password1"
+        },
+        "callLevel": {
+          "type": "integer",
+          "example": 2
+        },
+        "phoneType": {
+          "type": "integer",
+          "example": 0
+        },
+        "recordMode": {
+          "type": "integer",
+          "example": 1
+        },
+        "callHold": {
+          "type": "integer",
+          "example": 0
+        },
+        "callTransfer": {
+          "type": "integer",
+          "example": 0
+        },
+        "callTransferNumber": {
+          "type": "string",
+          "example": "callTransferNumber1"
+        },
+        "interposeLevel": {
+          "type": "integer",
+          "example": 4
+        },
+        "alternateNumber1": {
+          "type": "string",
+          "example": "alternateNumber1"
+        },
+        "alternateNumber2": {
+          "type": "string",
+          "example": "alternateNumber2"
+        },
+        "alternateNumber3": {
+          "type": "string",
+          "example": "alternateNumber3"
+        },
+        "nodisturbMode": {
+          "type": "integer",
+          "example": 0
+        },
+        "limitOutline": {
+          "type": "integer",
+          "example": 1
+        },
+        "callLocalCid": {
+          "type": "integer",
+          "example": 1
+        },
+        "callExtendCid": {
+          "type": "integer",
+          "example": 1
+        },
+        "limitConcessionId": {
+          "type": "string",
+          "example": "limitConcessionId"
+        },
+        "phoneMode": {
+          "type": "integer",
+          "example": 0
+        },
+        "phoneCallMode": {
+          "type": "integer",
+          "example": 1
+        }
+      }
+    },
+    "FuncKey": {
+      "type": "object",
+      "properties": {
+        "transferKeySeq": {
+          "type": "integer",
+          "example": 1
+        },
+        "holdKeySeq": {
+          "type": "integer",
+          "example": 2
+        },
+        "monitorKeySeq": {
+          "type": "integer",
+          "example": 3
+        },
+        "grabKeySeq": {
+          "type": "integer",
+          "example": 4
+        },
+        "urgKeySeq": {
+          "type": "integer",
+          "example": 5
+        },
+        "replaceAnswerKeySeq": {
+          "type": "integer",
+          "example": 6
+        },
+        "hurryUpKeySeq": {
+          "type": "integer",
+          "example": 7
+        }
+      }
+    },
+    "HotKey": {
+      "type": "object",
+      "properties": {
+        "groupCallKeySeq": {
+          "type": "integer",
+          "example": 1
+        },
+        "meetingKeySeq": {
+          "type": "integer",
+          "example": 2
+        },
+        "teamCallKeySeq": {
+          "type": "integer",
+          "example": 3
+        },
+        "attendanceKeySeq": {
+          "type": "integer",
+          "example": 4
+        },
+        "pollKeySeq": {
+          "type": "integer",
+          "example": 5
+        }
+      }
+    },
+    "Dispatcher": {
+      "type": "object",
+      "required": [
+        "dispatchName"
+      ],
+      "properties": {
+        "dispatchId": {
+          "type": "string",
+          "example": "uuid"
+        },
+        "dispatchName": {
+          "type": "string",
+          "example": "dispatchName1"
+        },
+        "leftPhoneCode": {
+          "type": "string",
+          "example": "leftPhoneCode1"
+        },
+        "rightPhoneCode": {
+          "type": "string",
+          "example": "rightPhoneCode1"
+        },
+        "trunksId": {
+          "type": "string",
+          "example": "trunksId1"
+        },
+        "funcKey": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FuncKey"
+          }
+        },
+        "hotKey": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HotKey"
+          }
+        }
+      }
+    }
+  }
+}

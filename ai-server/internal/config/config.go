@@ -28,13 +28,13 @@ type MediaConfig struct {
 
 // Config 是独立AI对接服务的完整配置。
 type Config struct {
-	AppName        string      `json:"appName"`
-	ServerIP       string      `json:"serverIp"`
-	ServerPort     int         `json:"serverPort"`
-	AIToken        string      `json:"aiToken"`
-	RequestTimeout string      `json:"requestTimeout"`
-	MySQL          MySQLConfig `json:"mysql"`
-	Media          MediaConfig `json:"media"`
+	AppName          string            `json:"appName"`
+	ServerIP         string            `json:"serverIp"`
+	ServerPort       int               `json:"serverPort"`
+	RequestTimeout   string            `json:"requestTimeout"`
+	AlgorithmMapping map[string]string `json:"algorithmMapping"`
+	MySQL            MySQLConfig       `json:"mysql"`
+	Media            MediaConfig       `json:"media"`
 }
 
 // Load 从AI_SERVER_CONFIG指定的文件读取配置，并应用部署环境变量覆盖。
@@ -52,7 +52,6 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("解析AI服务配置失败: %w", err)
 	}
 	applyString(&cfg.ServerIP, "AI_SERVER_IP")
-	applyString(&cfg.AIToken, "AI_INTEGRATION_TOKEN")
 	applyString(&cfg.MySQL.Host, "MYSQL_HOST")
 	applyString(&cfg.MySQL.User, "MYSQL_USER")
 	applyString(&cfg.MySQL.Password, "MYSQL_PASSWORD")
@@ -78,13 +77,10 @@ func Load() (Config, error) {
 	return cfg, nil
 }
 
-// Validate 防止服务使用空认证、非法端口或空数据库配置启动。
+// Validate 防止服务使用非法端口或空数据库、媒体配置启动。
 func (c Config) Validate() error {
 	if strings.TrimSpace(c.AppName) == "" || strings.TrimSpace(c.ServerIP) == "" || c.ServerPort < 1 || c.ServerPort > 65535 {
 		return fmt.Errorf("AI服务监听配置无效")
-	}
-	if strings.TrimSpace(c.AIToken) == "" {
-		return fmt.Errorf("必须通过aiToken或AI_INTEGRATION_TOKEN配置AI服务令牌")
 	}
 	if strings.TrimSpace(c.MySQL.Host) == "" || c.MySQL.Port < 1 || strings.TrimSpace(c.MySQL.User) == "" || strings.TrimSpace(c.MySQL.Database) == "" {
 		return fmt.Errorf("MySQL配置无效")
@@ -92,13 +88,21 @@ func (c Config) Validate() error {
 	if strings.TrimSpace(c.Media.ManageBase) == "" || strings.TrimSpace(c.Media.HTTPFLVBase) == "" || strings.TrimSpace(c.Media.HLSBase) == "" {
 		return fmt.Errorf("live-server1媒体地址配置无效")
 	}
+	if len(c.AlgorithmMapping) == 0 {
+		return fmt.Errorf("必须配置jobType到analysis的算法映射")
+	}
+	for jobType, code := range c.AlgorithmMapping {
+		if strings.TrimSpace(jobType) == "" || strings.TrimSpace(code) == "" {
+			return fmt.Errorf("jobType到analysis的算法映射无效")
+		}
+	}
 	if _, err := c.Timeout(); err != nil {
 		return err
 	}
 	return nil
 }
 
-// Timeout 返回内部调用VMS时使用的超时时间。
+// Timeout 返回ai-server调用内部媒体或未来AI接口使用的超时时间。
 func (c Config) Timeout() (time.Duration, error) {
 	duration, err := time.ParseDuration(strings.TrimSpace(c.RequestTimeout))
 	if err != nil || duration <= 0 {
@@ -110,6 +114,7 @@ func (c Config) Timeout() (time.Duration, error) {
 // Address 返回独立AI对接服务的监听地址。
 func (c Config) Address() string { return c.ServerIP + ":" + strconv.Itoa(c.ServerPort) }
 
+// applyString 用非空环境变量覆盖配置文件中的字符串字段。
 func applyString(target *string, name string) {
 	if value := strings.TrimSpace(os.Getenv(name)); value != "" {
 		*target = value

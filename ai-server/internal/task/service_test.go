@@ -3,12 +3,18 @@ package task
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
+
+	"webmims-ai-server/internal/algorithm"
 )
 
 type fakeRepository struct{ item Detail }
 
+// Find 返回测试预置的行为任务。
 func (f fakeRepository) Find(context.Context, string) (Detail, error) { return f.item, nil }
+
+// ValidateBinding 验证测试任务和设备UUID仍保持原有关联。
 func (f fakeRepository) ValidateBinding(_ context.Context, jobID, deviceUUID string) error {
 	if jobID != f.item.JobID || deviceUUID != f.item.DeviceUUID {
 		return ErrBindingMismatch
@@ -22,11 +28,14 @@ type fakeMedia struct {
 	opens  int
 }
 
+// OpenBoard 记录测试中注册到live-server1的结果流。
 func (f *fakeMedia) OpenBoard(_ context.Context, streamName, _ string) (MediaResult, error) {
 	f.opened = streamName
 	f.opens++
 	return MediaResult{Status: "started", RTMP: "rtmp://media/live/" + streamName, HTTPFLV: "https://media/live/" + streamName + ".flv", HLS: "https://media/live/" + streamName + ".m3u8"}, nil
 }
+
+// CloseBoard 记录测试中被停止的单条结果流。
 func (f *fakeMedia) CloseBoard(_ context.Context, streamName string) error {
 	f.closed = streamName
 	return nil
@@ -36,7 +45,7 @@ func (f *fakeMedia) CloseBoard(_ context.Context, streamName string) error {
 func TestBoardTaskLifecycle(t *testing.T) {
 	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
 	media := &fakeMedia{}
-	service := NewService(repo, media)
+	service := NewService(repo, media, nil)
 	result, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"})
 	if err != nil {
 		t.Fatal(err)
@@ -55,20 +64,37 @@ func TestBoardTaskLifecycle(t *testing.T) {
 	}
 }
 
-// TestServerTaskWaitsForProviderContract 验证未取得AI部门协议时不会伪造服务器HTTP调用。
-func TestServerTaskWaitsForProviderContract(t *testing.T) {
-	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
-	service := NewService(repo, &fakeMedia{})
+// TestPrepareServerStartRequest 验证服务器模式按旧MIMS规则将NVR取流参数和算法字段组装给AI。
+func TestPrepareServerStartRequest(t *testing.T) {
+	detail := Detail{
+		JobID: "job-123", DeviceUUID: "camera-1", JobType: "安全帽检测", AnalysisType: 2, Enable: 1,
+		Device: Device{UUID: "camera-1", IP: "192.168.1.20", Port: 554, UserName: "camera-user", Password: "camera-pass", Manufacturer: "hk", DeviceType: "ipc", ChannelNum: 7, NVRIP: "192.168.1.10", NVRPassword: "nvr-pass", NVRChannel: 8},
+	}
+	service := NewService(fakeRepository{item: detail}, &fakeMedia{}, map[string]string{"安全帽检测": "safehat"})
+	got, err := service.prepareServerStartRequest(detail)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := algorithm.StartRequest{UUID: "camera-1", IP: "192.168.1.10", Port: 554, Username: "camera-user", Password: "nvr-pass", Manufacturer: "hk", SubType: "sub", ChannelID: 8, PushModel: "lan", Analysis: "safehat", DeviceType: "ipc", WSPort: 89}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("服务器AI请求组装错误: got=%+v want=%+v", got, want)
+	}
+}
+
+// TestServerTaskWaitsForAIContractAfterPreparation 验证字段准备完成后仍不会猜测AI地址并发送请求。
+func TestServerTaskWaitsForAIContractAfterPreparation(t *testing.T) {
+	detail := Detail{JobID: "job-123", DeviceUUID: "camera-1", JobType: "安全帽检测", AnalysisType: 2, Enable: 1, Device: Device{UUID: "camera-1", IP: "192.168.1.20", Port: 554, ChannelNum: 1}}
+	service := NewService(fakeRepository{item: detail}, &fakeMedia{}, map[string]string{"安全帽检测": "safehat"})
 	_, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeServer})
 	if !errors.Is(err, ErrProviderPending) {
-		t.Fatalf("期望协议待确认错误，实际%v", err)
+		t.Fatalf("字段准备完成后应等待AI部门协议，实际: %v", err)
 	}
 }
 
 // TestBoardTaskRejectsWrongBinding 验证规则不会被绑定到另一台摄像机。
 func TestBoardTaskRejectsWrongBinding(t *testing.T) {
 	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
-	service := NewService(repo, &fakeMedia{})
+	service := NewService(repo, &fakeMedia{}, nil)
 	_, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-2", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"})
 	if !errors.Is(err, ErrBindingMismatch) {
 		t.Fatalf("期望绑定错误，实际%v", err)

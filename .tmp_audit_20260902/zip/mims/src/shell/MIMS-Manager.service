@@ -1,0 +1,14 @@
+[Unit]
+Description=MIMS Manager service
+After=mysql.service
+Requires=mysql.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/cloud/biliver/mims_server/shell/MIMS-Manager.sh start
+ExecStop=/cloud/biliver/mims_server/shell/MIMS-Manager.sh stop
+ExecReload=/cloud/biliver/mims_server/shell/MIMS-Manager.sh restart
+
+[Install]
+WantedBy=multi-user.target

@@ -9,14 +9,14 @@ import (
 	"webmims-ai-server/internal/task"
 )
 
-// TestRoutesRequireAIToken 验证任务接口不会匿名开放。
-func TestRoutesRequireAIToken(t *testing.T) {
+// TestRoutesDoNotRequireAIToken 验证任务接口不再要求X-AI-Token并进入业务参数校验。
+func TestRoutesDoNotRequireAIToken(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	engine := New(gin.TestMode, task.NewHandler(nil, "secret", zap.NewNop()))
-	request := httptest.NewRequest(http.MethodGet, "/internal/ai/tasks/job-1", nil)
+	engine := New(gin.TestMode, task.NewHandler(nil, zap.NewNop()))
+	request := httptest.NewRequest(http.MethodPost, "/internal/ai/tasks", nil)
 	response := httptest.NewRecorder()
 	engine.ServeHTTP(response, request)
-	if response.Code != http.StatusUnauthorized {
-		t.Fatalf("期望401，实际%d", response.Code)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("无Token请求应进入参数校验并返回400，实际%d", response.Code)
 	}
 }

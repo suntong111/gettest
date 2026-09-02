@@ -53,10 +53,22 @@ type Detail struct {
 	Device           Device
 }
 
-// Device 保存未来服务器AI准备输入流时需要的设备字段，不会返回给调用方。
+// Device 保存服务器AI按旧MIMS规则组装取流请求所需的设备和NVR数据，不会返回给调用方。
+// NVR存在时，NVR地址、密码、通道会覆盖到algorithm.StartRequest的统一字段。
 type Device struct {
-	UUID, DeviceID, IP, UserName, Password, Manufacturer, DeviceType, VMSURL string
-	Port, ChannelID                                                          int
+	UUID         string
+	DeviceID     string
+	IP           string
+	Port         int
+	UserName     string
+	Password     string
+	Manufacturer string
+	DeviceType   string
+	VMSURL       string
+	ChannelNum   int
+	NVRIP        string
+	NVRPassword  string
+	NVRChannel   int
 }
 
 // AcceptedResponse 是停止接口的稳定响应。

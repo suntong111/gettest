@@ -20,9 +20,10 @@ func (r *Repository) Find(ctx context.Context, jobID string) (Detail, error) {
 COALESCE(j.jobName,''),COALESCE(j.areaCoordinate,''),COALESCE(j.execWeek,''),COALESCE(j.execTime,''),
 COALESCE(j.illegalThreshold,0),COALESCE(j.illegalConfirm,0),COALESCE(j.repeatTime,0),COALESCE(j.sensitivity,0),
 d.uuid,COALESCE(d.deviceId,''),COALESCE(d.ip,''),COALESCE(d.port,0),COALESCE(d.userName,''),COALESCE(d.password,''),
-COALESCE(d.manufacturer,''),COALESCE(d.deviceType,''),COALESCE(d.vmsUrl,''),COALESCE(d.nvrChannel,0)
+COALESCE(d.manufacturer,''),COALESCE(d.deviceType,''),COALESCE(d.vmsUrl,''),COALESCE(d.channelNum,0),
+COALESCE(d.nvrIp,''),COALESCE(d.nvrPassword,''),COALESCE(d.nvrChannel,0)
 FROM s_mims_behavior_job j JOIN s_mims_device d ON d.uuid=j.deviceUuid WHERE j.uuid=?`, jobID).Scan(
-		&item.JobID, &item.DeviceUUID, &item.JobType, &item.AnalysisType, &item.Enable, &item.JobName, &item.AreaCoordinate, &item.ExecWeek, &item.ExecTime, &item.IllegalThreshold, &item.IllegalConfirm, &item.RepeatTime, &item.Sensitivity, &item.Device.UUID, &item.Device.DeviceID, &item.Device.IP, &item.Device.Port, &item.Device.UserName, &item.Device.Password, &item.Device.Manufacturer, &item.Device.DeviceType, &item.Device.VMSURL, &item.Device.ChannelID)
+		&item.JobID, &item.DeviceUUID, &item.JobType, &item.AnalysisType, &item.Enable, &item.JobName, &item.AreaCoordinate, &item.ExecWeek, &item.ExecTime, &item.IllegalThreshold, &item.IllegalConfirm, &item.RepeatTime, &item.Sensitivity, &item.Device.UUID, &item.Device.DeviceID, &item.Device.IP, &item.Device.Port, &item.Device.UserName, &item.Device.Password, &item.Device.Manufacturer, &item.Device.DeviceType, &item.Device.VMSURL, &item.Device.ChannelNum, &item.Device.NVRIP, &item.Device.NVRPassword, &item.Device.NVRChannel)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Detail{}, ErrTaskNotFound
 	}

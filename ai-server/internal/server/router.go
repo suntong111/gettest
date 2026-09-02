@@ -12,8 +12,9 @@ func New(mode string, handler *task.Handler) *gin.Engine {
 	gin.SetMode(mode)
 	engine := gin.New()
 	engine.Use(gin.Recovery())
+	// GET /health供部署系统检查ai-server进程是否可接收请求。
 	engine.GET("/health", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok"}) })
-	group := engine.Group("/internal/ai", handler.RequireToken())
+	group := engine.Group("/internal/ai")
 	// POST /internal/ai/tasks供WebMims启动服务器或开发板分析任务。
 	group.POST("/tasks", handler.Start)
 	// GET /internal/ai/tasks/:jobId查询本进程已成功编排的任务。

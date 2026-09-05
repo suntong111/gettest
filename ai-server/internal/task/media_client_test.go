@@ -50,3 +50,21 @@ func TestMediaClientOpenAndClose(t *testing.T) {
 		t.Fatal("未调用单流停止接口")
 	}
 }
+
+// TestMediaClientCloseMissingStreamIsIdempotent 固定live-server1已证实的行为：
+// 停止一条不存在的流会返回404，停止本就不存在的流应视为成功，
+// 否则启动失败后的清理与重复停止都会失败。
+func TestMediaClientCloseMissingStreamIsIdempotent(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodDelete {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		http.Error(w, "session not found", http.StatusNotFound)
+	}))
+	defer server.Close()
+	client := NewMediaClient(time.Second, server.URL, "https://media", "https://media")
+	if err := client.CloseBoard(t.Context(), "ai-job-1"); err != nil {
+		t.Fatalf("停止不存在的流应视为幂等成功，实际: %v", err)
+	}
+}

@@ -1,0 +1,20 @@
+{
+  "nmm_server/bin/nmm_main": {
+    "bytes": 8514648,
+    "terms": {
+      "s_mims_": [
+        5489728
+      ],
+      "rtspUrl1": [
+        4808892,
+        4808907
+      ],
+      "rtspUrl2": [
+        4808935,
+        4808950
+      ]
+    },
+    "vms_paths": [],
+    "snippets": []
+  }
+}

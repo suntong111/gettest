@@ -1,0 +1,3 @@
+0	shell
+4554	shell/install.sh
+3473267	nmm_server.tar.gz

@@ -1,0 +1,118 @@
+{
+  "zip_routes": [
+    "/mims/debug/",
+    "/mims/vms",
+    "/mims/device",
+    "/mims/ptz",
+    "/mims/preset",
+    "/mims/osd",
+    "/mims/auxiliary",
+    "/mims/video",
+    "/mims/photo",
+    "/mims/behaviorJob",
+    "/mims/algorithm",
+    "/mims/taskData",
+    "/mims/taskDataExport",
+    "/mims/screen/title",
+    "/mims/screen/videoSplit",
+    "/mims/screen/video",
+    "/mims/screen/headTailVideo",
+    "/mims/screen/lastAlarmVideo",
+    "/mims/position/machinePosition",
+    "/mims/position/autoPositionSwitch",
+    "/mims/position/devicePosition",
+    "/mims/position/uploadDevicePosition",
+    "/mims/position/positionRelation",
+    "/mims/position/uploadPositionRelation",
+    "/mims/position/positionAnalysis",
+    "/mims/position/uploadPositionAnalysis",
+    "/mims/position/currentAnalysisDevice",
+    "/mims/log/analysis"
+  ],
+  "tar": {
+    "webMims_version": "version=v1.0................\r\n",
+    "webMims_markers": {
+      "/webMims/video": 8076598,
+      "/mims/video": -1,
+      "/webMims/user": 8073602,
+      "/webMims/place": 8076570,
+      "/webMims/right": 8076584,
+      "/webMims/photos/alarm/": 8113949,
+      "/webMims/screen/video": 8110487,
+      "/webMims/region": -1,
+      "/webMims/component": -1,
+      "/webMims/behaviorJob": 8105781,
+      "/webMims/device": 8079644,
+      "/webMims/voice": -1,
+      "/webMims/login": 8076542,
+      "/webMims/position": 8146695,
+      "/nmm/": -1,
+      "/vdm/": -1,
+      "dbs.DbAddUser": 11440008,
+      "dbs.DbGetUser": 11440424,
+      "models.AddUser": -1,
+      "models.AddRegion": -1,
+      "models.AddComponent": -1,
+      "models.PostVideo": 11842536,
+      "clients.PostOnvifVmsVideo": 11558176
+    },
+    "vms_version": "version=v1.0....................\r\n",
+    "nmm_version": "version=v1.0................\r\n",
+    "vdm_version": "version=v1.0................\r\n",
+    "live_version": "version=v1.0....................\r\n"
+  },
+  "server.conf": {
+    "byte_equal": false,
+    "zip_bytes": 774,
+    "tar_bytes": 780
+  },
+  "server.sql": {
+    "byte_equal": true,
+    "zip_bytes": 1828,
+    "tar_bytes": 1828
+  },
+  "sql_tables": {
+    "tar-text\\live_server_Upgrade\\live_server\\conf\\server.sql": [
+      "CREATE TABLE IF NOT EXISTS `s_adu_phone_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_member`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_dispatcher`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_recorder`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_record_info`("
+    ],
+    "tar-text\\nmm_server_Upgrade\\nmm_server\\conf\\server.sql": [
+      "CREATE TABLE IF NOT EXISTS `s_adu_phone_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_member`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_dispatcher`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_recorder`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_record_info`("
+    ],
+    "tar-text\\vdm_server_Upgrade(1)\\vdm_server\\conf\\server.sql": [
+      "CREATE TABLE IF NOT EXISTS `s_adu_phone_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_member`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_dispatcher`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_recorder`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_record_info`("
+    ],
+    "tar-text\\vms_server_Upgrade\\vms_server\\conf\\server.sql": [
+      "CREATE TABLE IF NOT EXISTS `s_adu_phone_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_info`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_group_member`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_dispatcher`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_recorder`(",
+      "CREATE TABLE IF NOT EXISTS `s_adu_record_info`("
+    ],
+    "tar-text\\webMims_server_Upgrade\\webMims_server\\conf\\init.sql": [],
+    "tar-text\\webMims_server_Upgrade\\webMims_server\\conf\\server.sql": [
+      "CREATE TABLE `s_mss_behavior_job` (",
+      "CREATE TABLE `s_mss_task_data` ("
+    ],
+    "zip-source\\mims\\src\\conf\\init.sql": [],
+    "zip-source\\mims\\src\\conf\\server.sql": [
+      "CREATE TABLE `s_mss_behavior_job` (",
+      "CREATE TABLE `s_mss_task_data` ("
+    ]
+  }
+}

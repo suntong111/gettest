@@ -73,6 +73,11 @@ func (c *MediaClient) CloseBoard(ctx context.Context, streamName string) error {
 		return fmt.Errorf("调用媒体停止接口失败: %w", err)
 	}
 	defer response.Body.Close()
+	// live-server1对不存在的会话返回404；停止一条已经不存在的流属于幂等操作，不应报错，
+	// 否则启动失败后的清理和重复停止都会失败。
+	if response.StatusCode == http.StatusNotFound {
+		return nil
+	}
 	if response.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(io.LimitReader(response.Body, 1<<20))
 		return fmt.Errorf("%w: live-server1返回%d: %s", ErrMediaUnavailable, response.StatusCode, strings.TrimSpace(string(body)))

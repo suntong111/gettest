@@ -46,14 +46,14 @@ func TestBoardTaskLifecycle(t *testing.T) {
 	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
 	media := &fakeMedia{}
 	service := NewService(repo, media, nil)
-	result, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"})
+	result, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board-user:board-pass@board/live/result"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if result.StreamName != "ai-job-123" || media.opened != "ai-job-123" || result.HTTPFLV != "https://media/live/ai-job-123.flv" {
 		t.Fatalf("开发板结果流映射错误: %+v", result)
 	}
-	if _, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"}); err != nil || media.opens != 1 {
+	if _, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board-user:board-pass@board/live/result"}); err != nil || media.opens != 1 {
 		t.Fatalf("重复启动不应重复增加媒体引用: err=%v opens=%d", err, media.opens)
 	}
 	if err := service.Stop(context.Background(), "job-123", "camera-1"); err != nil {
@@ -95,8 +95,44 @@ func TestServerTaskWaitsForAIContractAfterPreparation(t *testing.T) {
 func TestBoardTaskRejectsWrongBinding(t *testing.T) {
 	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
 	service := NewService(repo, &fakeMedia{}, nil)
-	_, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-2", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"})
+	_, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-2", Mode: ModeBoard, BoardRTSPURL: "rtsp://board-user:board-pass@board/live/result"})
 	if !errors.Is(err, ErrBindingMismatch) {
 		t.Fatalf("期望绑定错误，实际%v", err)
+	}
+}
+
+// TestBoardRTSPMustCarryCredentials 把live-server1已证实的取流门槛固定在ai-server侧：
+// 缺少用户名或密码的RTSP会被live-server1以400拒绝，因此必须在本地就拦截，
+// 不能放行后再把参数错误误报成"媒体服务不可用"。
+func TestBoardRTSPMustCarryCredentials(t *testing.T) {
+	cases := map[string]struct {
+		url   string
+		valid bool
+	}{
+		"带用户名密码":        {"rtsp://admin:pass@192.168.1.9:554/Streaming/Channels/101", true},
+		"缺少密码":          {"rtsp://admin@192.168.1.9:554/live/1", false},
+		"完全无认证":         {"rtsp://192.168.1.9:554/live/1", false},
+		"密码为空":          {"rtsp://admin:@192.168.1.9:554/live/1", true},
+		"非rtsp协议":       {"http://admin:pass@192.168.1.9/live/1", false},
+		"缺少主机":          {"rtsp://admin:pass@/live/1", false},
+	}
+	for name, item := range cases {
+		if got := validRTSP(item.url); got != item.valid {
+			t.Fatalf("%s: validRTSP(%q)=%v, 期望%v", name, item.url, got, item.valid)
+		}
+	}
+}
+
+// TestBoardTaskRejectsUnauthenticatedRTSP 验证开发板地址缺少认证时不会调用下游媒体服务。
+func TestBoardTaskRejectsUnauthenticatedRTSP(t *testing.T) {
+	repo := fakeRepository{item: Detail{JobID: "job-123", DeviceUUID: "camera-1", AnalysisType: 2, Enable: 1}}
+	media := &fakeMedia{}
+	service := NewService(repo, media, nil)
+	_, err := service.Start(context.Background(), StartRequest{JobID: "job-123", DeviceUUID: "camera-1", Mode: ModeBoard, BoardRTSPURL: "rtsp://board/live/result"})
+	if !errors.Is(err, ErrInvalidParameter) {
+		t.Fatalf("缺少认证的RTSP应返回参数错误，实际%v", err)
+	}
+	if media.opens != 0 {
+		t.Fatalf("不应向下游媒体服务发起拉流，实际调用%d次", media.opens)
 	}
 }

@@ -147,9 +147,20 @@ func (s *Service) Stop(ctx context.Context, jobID, deviceUUID string) error {
 func BuildResultStreamName(jobID string) string { return "ai-" + sanitize(jobID) }
 
 // validRTSP 判断地址是否是包含主机信息的RTSP URL。
+// 校验规则与live-server1的control.validateRTSP保持一致：live-server1会拒绝缺少
+// 用户名或密码的RTSP地址，此处若放宽会放行必然失败的请求，并把参数错误误报成媒体服务不可用。
 func validRTSP(raw string) bool {
 	parsed, err := url.Parse(raw)
-	return err == nil && parsed.Scheme == "rtsp" && parsed.Host != ""
+	if err != nil || parsed.Scheme != "rtsp" || parsed.Host == "" || parsed.User == nil {
+		return false
+	}
+	if parsed.User.Username() == "" {
+		return false
+	}
+	if _, exists := parsed.User.Password(); !exists {
+		return false
+	}
+	return true
 }
 
 // sanitize 将任务标识转换成ZLM可使用的稳定流名称片段。

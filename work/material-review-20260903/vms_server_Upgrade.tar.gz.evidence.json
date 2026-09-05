@@ -1,0 +1,53 @@
+{
+  "vms_server/bin/vms_main": {
+    "bytes": 9909168,
+    "terms": {
+      "/vms/video": [
+        6340148
+      ],
+      "/vms/analysis": [
+        6347426
+      ],
+      "/vms/detection": [
+        6349546
+      ],
+      "-aimodel": [
+        6453825
+      ],
+      "libx264": [
+        6438641,
+        6453817
+      ]
+    },
+    "vms_paths": [
+      "/vms/analysis3814697265625403",
+      "/vms/debug/0123456789_0x",
+      "/vms/detection/vms/gbs/photo/vms/gbs/vid",
+      "/vms/photos/100-continue127",
+      "/vms/video0",
+      "/vms/view/image/"
+    ],
+    "snippets": [
+      {
+        "token": "./codec",
+        "offset": 6433804,
+        "excerpt": " cannot be invoked as function./codec -rtsp_transport tcp -i %s %s -an -f flv %sAMQP scheme must be either 'amqp://' or 'amqps://'The command line invocation of the current program^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+(?:\\.[0-9_]*)?$"
+      },
+      {
+        "token": "-aimodel",
+        "offset": 6453825,
+        "excerpt": " ultrafast -g 25 -c:v libx264 -aimodel %s -uuid %sUnsolicited response received on idle HTTP channel starting with %q; err=%vdecoding complex128 array or slice: length exceeds input size (%d elements)tls: internal error: attempted"
+      },
+      {
+        "token": "rtsp://%s",
+        "offset": 6371923,
+        "excerpt": "valid argrtpmap:97 MPEG4/90000rtsp://%s:%s@%s:%d/%sruntime: confused by runtime: newstack at runtime: newstack sp=runtime: searchIdx = runtime: work.nwait= sequence tag mismatchset bit is not 0 or 1single-request-reopenstale NFS f"
+      },
+      {
+        "token": "rtmp://%s",
+        "offset": 6360138,
+        "excerpt": "tharpoondown;rightrightarrows;rtmp://%s/live/%srtp:%s:%d, cmd:%sruntime/internal/runtime: level = runtime: nameOff runtime: next_gc=runtime: pointer runtime: summary[runtime: textOff runtime: typeOff scanobject n == 0seeker can't "
+      }
+    ]
+  }
+}

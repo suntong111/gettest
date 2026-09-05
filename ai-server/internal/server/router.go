@@ -4,11 +4,13 @@ package server
 import (
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"webmims-ai-server/internal/ingest"
 	"webmims-ai-server/internal/task"
 )
 
 // New 创建独立AI服务路由，不向根WebMims Gin注入任何接口。
-func New(mode string, handler *task.Handler) *gin.Engine {
+// hub 负责接收算法程序推送的检测结果并落库/广播；sse 负责把告警实时推送给前端。
+func New(mode string, handler *task.Handler, hub *ingest.Hub, sse *ingest.SSEHub) *gin.Engine {
 	gin.SetMode(mode)
 	engine := gin.New()
 	engine.Use(gin.Recovery())
@@ -21,5 +23,9 @@ func New(mode string, handler *task.Handler) *gin.Engine {
 	group.GET("/tasks/:jobId", handler.Get)
 	// DELETE /internal/ai/tasks/:jobId只停止指定任务，不重启ZLM。
 	group.DELETE("/tasks/:jobId", handler.Stop)
+	// POST /internal/ai/detections 接收算法程序推送的检测结果帧（与 mims WsMsg 同构），触发二判与告警。
+	group.POST("/detections", hub.HandleDetection)
+	// GET /internal/ai/alarms/stream 以 SSE 向前端实时推送告警广播。
+	group.GET("/alarms/stream", sse.Register)
 	return engine
 }

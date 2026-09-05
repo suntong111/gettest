@@ -1,0 +1,158 @@
+# 我的需求（项目需求与复现规范 · 基线文档）
+
+> 本文档由 AI 整理自与用户的多轮对齐，是后续所有讨论的**权威基线**。用户会随时来问，AI 的任何回答、任何 md 都必须以本文件口径为准。
+> 最后更新：2026-09-03。凡与本文件冲突的旧 md（差距报告等），以本文件为准。
+
+---
+
+## 一、项目背景与总目标
+
+用户在生产环境部署了一套 **webmims AI 视频分析系统**（面向煤矿 / 工业场景的视频智能分析）：摄像头视频接入 → AI 推理检测 → 行为二判 → 告警入库与实时广播。
+
+**总目标**：在本地 `gin` 工程里**复现（重建）**这套系统，使本地行为对齐线上生产。复现不是从零发明，而是把线上那几个 **tar 部署包**逐个在 gin 里重新实现出来。复现完成后，本地 gin 应能在 ubuntu 上跑起一套功能等价于生产 webmims 的 AI 视频分析服务。
+
+用户手里有 6 个附件包（5 个 tar 部署包 + 1 个 mims 源码 zip），gin 工程就是按这些包重建出来的对应子系统集合。
+
+---
+
+## 二、对齐基准（分层，最关键，反复纠正过）
+
+复现不是"照抄某一个包"，而是按以下分层对齐：
+
+1. **总体行为 / 各子系统**：以各自**生产 tar** 为准（线上真实部署包是行为的最终裁定）。
+2. **字段（数据 / 消息 / DB 字段）**：以 **webmims** 为准。webmims 是字段权威——凡 mims 源码与生产 webmims 字段定义冲突，一律以 webmims 的字段定义为准。
+3. **AI 子系统的接口 / 契约代码**：参考 **mims zip**（可复用），但**落地字段按 webmims**。
+
+**为什么这么分层**：tar 是线上真实部署包（行为裁定）；webmims 是整套产品的主工程、字段定义出处；mims zip 是 AI 服务器的源码，其对接接口跨版本稳定故可复用，但具体字段要跟着 webmims 走。
+
+---
+
+## 三、附件 6 包 与 gin 子系统映射
+
+| 包文件 | 类型 | 复现到 gin | 说明 |
+|---|---|---|---|
+| `vdm_server_Upgrade(1).tar.gz` | 部署包 | vdm | 生产部署包，照 tar 重建 |
+| `vms_server_Upgrade.tar.gz` | 部署包 | vms-server | 视频 / 流管理服务，照 tar 重建 |
+| `webMims_server_Upgrade.tar.gz` | 部署包 | webMims | 主工程，**字段权威**，照 tar 重建 |
+| `live_server_Upgrade.tar.gz` | 部署包 | live-server1 | 现已被用户改为 ZLM 封装 |
+| `nmm_server_Upgrade.tar.gz` | 部署包 | nmm | 生产部署包，照 tar 重建 |
+| `mims(1).zip` | 源码 | ai-server 的 **AI 接口参考** | 不是部署包，是 AI 服务器源码，仅作参考 |
+
+要点：**前 5 个都是 `Upgrade.tar.gz` 部署包，唯独 AI 子系统只给了这份 zip 源码**。所以 ai-server 不是"对着某个 mims tar 复现"，而是用户拿着这份 mims 源码当接口参考、在 gin 里把它重建为 ai-server，字段按 webmims。
+
+---
+
+## 四、mims zip 的精确角色与复用规则（最新纠正，最重要）
+
+mims zip = 原始 mims 服务器（AI 调度 / 分析服务器）的完整源码（`mims_server` 入口 + `protos/` `models/` `routers/` `clients/` `controllers/` `dbs/`）。
+
+**在本项目里的精确角色：只是 AI 部分的参考源码。**
+
+- **可复用什么**：AI 对接的**接口 / 契约代码**，包括：
+  - WS 检测帧契约（`protos/ws_protocol.go`）→ ai-server 收帧端
+  - 二判规则（`models/behavior_model.go`）→ `internal/judge`
+  - 任务 / DB 模型（`models/tasks_model.go`）→ `internal/task/model`（字段以 webmims 为准）
+  - 与 VMS / live / ims / onvif 的对接客户端接口（`clients/`）
+- **为什么可复用**：这些 **AI-facing 接口跨版本不变**，只有字段等不同。
+- **不可做**：不要把它当"对齐目标"或"ai-server 母本"，**不要 1:1 复刻 mims**。落地字段一律按 webmims。
+- **已被替换、不再复用**：mims 里 `clients/vms_client.go`（codec `POST /vms/video` 起推理）对应的旧 codec 路径，已被用户换成 **ZLM**（live-server1）。这部分不再复用，改为接 live-server1。
+
+---
+
+## 五、当前复现架构现状（已实现 / 已替换）
+
+- **媒体层**：codec → 换成 **ZLM（ZLMediakit）**。
+- **live-server1** = 当前媒体服务（ZLM 封装）：对外 `/control/pull`，内部调 ZLM `addStreamProxy` 拉 RTSP。
+- **运行环境**：ubuntu，**端口非 6633**（具体端口待用户确认）。
+- **ai-server** 端口 16635；live-server1 端口 19003（Windows 侧探测值，ubuntu 实际以用户配置为准）。
+- **检测帧回传**：ai-server 按 `wsBasePort + channelNum` 每通道独立端口监听纯标准库 WS，收外部 AI 推理服务推回的检测帧（载荷 `WsMsg{Wst, Data: DetectionResult{image(base64), total, data:[]DetectionBox{x,y,w,h,score,class}}}`）。
+
+---
+
+## 六、ai-server 功能范围与实现状态
+
+### 6.1 已实现（AI 跑测确认通过）
+- 收检测帧（WS）→ 二判（`internal/judge`，逐行对齐 mims `behavior_model.go`）→ 写 `s_mims_task_data` → SSE / WS 广播告警。闭环已端到端实测：POST 帧 `alarmed:true` → DB 写全字段 → 证据图落盘 → SSE `event:alarm` 推送。
+- 二判逻辑：时段激活、ROI 点在多边形内、灵敏度阈值 `threshold=(10-Sensitivity)/10`、持续确认 `IllegalConfirm`、重复抑制 `RepeatTime`。
+- 开发板模式（ModeBoard）：`s.media.OpenBoard` → live-server1 `/control/pull` → ZLM 代理，已通。
+
+### 6.2 缺口 / 待实现（用户要做的事）
+1. **ModeServer 起流缺口（当前最关键对接缺口）**：`service.go` 的 `ModeServer` 分支造好请求后 `return ErrProviderPending`，没起流 → 不触发推理 → 告警不触发。ZLM 架构下应让 ModeServer 像 ModeBoard 调 `s.media.OpenBoard(...)` 起 ZLM 代理。详见第九节。
+2. **Ims 图片分析**：mims 源码 `clients/ims_client.go` 存在，gin 未实现。字段按 webmims。
+3. **采煤机位置跟随**：mims 源码 `protos/position_protocol.go` + `models/position_model.go` 存在，gin 未实现。字段按 webmims。
+4. **Deepseek 集成**：生产 webmims 有，gin 未实现。
+5. **视频叠加**：gin 目前只收检测元数据，不做事后视频叠加（生产有）。是否需复现待确认。
+
+---
+
+## 七、对接接口清单（一眼可见）
+
+| 接口 | 方向 | 协议 / 路径 | 当前状态 | 对接目标 |
+|---|---|---|---|---|
+| ai-server 收检测帧 | 入站 | WS `wsBasePort+channelNum`, subprotocol `wst/data`, origin `http://ai.com` | ✅ 已实现 | 外部 AI 推理服务推帧 |
+| ai-server 写告警 | 出站 | MySQL `s_mims_task_data` | ✅ 已实现 | webmimsdb（root 空密码） |
+| ai-server 告警广播 | 出站 | SSE `event:alarm` | ✅ 已实现 | 前端 |
+| ai-server 起流（开发板） | 出站 | HTTP POST live-server1 `/control/pull` | ✅ 已实现 | live-server1（ZLM） |
+| ai-server 起流（服务器模式） | 出站 | HTTP POST live-server1 `/control/pull` | ❌ 缺口（`return ErrProviderPending`） | live-server1（ZLM） |
+| ai-server 停流 | 出站 | HTTP 关闭 ZLM 代理 | 部分 | live-server1（ZLM） |
+| Ims 图片分析 | 出站 | 待看 mims `ims_client.go` | ❌ 未实现 | Ims 服务 |
+| 采煤机位置跟随 | 双向 | 待看 mims `position_*` | ❌ 未实现 | 位置服务 |
+| Deepseek | 出站 | 待看 | ❌ 未实现 | Deepseek |
+| 旧 codec 启动 | 出站 | POST VMS `/vms/video` | 🔄 已替换为 ZLM | （不再使用） |
+
+---
+
+## 八、工作模式与约束（最高优先，反复强调）
+
+1. **AI 职责** = 看代码 + 跑起来验证 + 测 + 写 md 报差距。**不写实现代码**。
+2. 只授权时改 `ai-server`；gin 其他目录（vms-server / webMims / nmm / live / vdm 等）**零改动**。
+3. 代码是用户的，AI 只跑不写；实现由**用户自己 copy-paste**。
+4. 事实 / 预测 / 观点分开，独立判断，不迎合，不同意直接说。
+5. 结论必须**实测**，不只读文档下结论。
+
+---
+
+## 九、具体待办 / 行动项（怎么做）
+
+### 9.1 ModeServer 起流对接（最关键，用户自己改）
+- **背景**：当前 `ModeServer` 在 `service.go` 造好 12 字段请求后直接 `return ErrProviderPending`，没起流。
+- **目标**：让 `ModeServer` 像 `ModeBoard` 一样调用 `s.media.OpenBoard(...)` 起 ZLM 代理。
+- **要做的事（用户 copy-paste）**：
+  1. 在 `internal/task/service.go` 的 `Start()` `ModeServer` 分支（约 80–86 行），把 `return Result{}, ErrProviderPending` 改为：用设备凭据拼摄像头 RTSP → 调 `s.media.OpenBoard(ctx, streamName, cameraRTSP)` → 记录 `result`（JobID / StreamName / RTMP / HTTPFLV / HLS）。
+  2. 在 `Stop()` `ModeServer` 分支（约 134–136 行），改为调 `s.media.CloseBoard(ctx, result.StreamName)`。
+  3. 加 helper：用 `resolveMIMSSource` 拿 ip / password / channelID，按厂家（如 `dh`=大华）拼 RTSP URL（`rtsp://user:pass@ip:port/cam/realmonitor?channel=N&subtype=1` 等）。
+  4. 可选清理：`prepareServerStartRequest` 与 `algorithm.StartRequest` 的 12 字段在 ModeServer 改走 OpenBoard 后无人用，可删（不删也编译通过）。
+  5. 不需要新配置：live-server1 地址就在 `cfg.Media.ManageBase`，ModeBoard 已在用。
+- **前提**：外部 AI 推理服务需能读这条 ZLM 流并把检测帧推回 ai-server 的 WS。若外部 AI 还需"开始分析第 N 通道"的显式触发，那是独立调用，不在此缺口内。
+
+### 9.2 Ims / 采煤机位置跟随 / Deepseek
+- 去 mims 源码翻对应接口（`ims_client.go` / `position_*.go`），**复用其接口代码**。
+- 落地字段按 webmims。
+- 由用户实现，AI 只报差距与接口清单（见第七节）。
+
+### 9.3 其他子系统
+- vdm / vms-server / webMims / nmm：照各自 tar 部署包重建，字段以 webmims 为准。
+- live-server1：已是 ZLM 封装，照 `live_server_Upgrade.tar.gz` + 用户当前代码维护。
+
+---
+
+## 十、已知不确定项（需用户拍板）
+
+1. 生产是否还有 `mims_server` 的 tar（附件只给了 zip）？
+2. live-server1 在 ubuntu 的**确切端口**？
+3. 外部 AI 推理服务是否还需"开始分析第 N 通道"的**显式触发**？
+4. 摄像头 RTSP **厂家模板**是否已按用户设备定好？
+5. **视频叠加**是否需要复现？
+
+---
+
+## 十一、已纠正的误区（防止 AI 再犯）
+
+- **误区 1**：把 mims 当"对齐目标 / ai-server 母本"。→ 正解：mims 仅作 AI 接口参考，字段按 webmims，不 1:1 复刻。
+- **误区 2**：把"缺出站"写成"和 tar 的 POST 6633 VMS 差距"。→ 正解：ModeServer 没调 ZLM 替换（OpenBoard），codec 路径已被用户换成 ZLM，与 tar 的 6633 无关。
+- **误区 3**：把 Ims / 采煤机位置跟随写成"tar 范畴、gin 未实现"。→ 正解：它们在 mims 源码接口里（字段按 webmims），gin 尚未复用实现。
+- **误区 4**：拿 6633 / VMS 当准星，没看用户当前 gin 的 ZLM / live-server1 / ubuntu 现状。→ 正解：以用户**当前复现代码**为准，先读懂再下结论。
+
+---
+
+*本文档为基线；后续任何 md / 回答若与之冲突，以本文档为准。AI 改动任何结论前应先回看本文件第九、十一节。*

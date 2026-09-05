@@ -35,6 +35,8 @@ type Config struct {
 	AlgorithmMapping map[string]string `json:"algorithmMapping"`
 	MySQL            MySQLConfig       `json:"mysql"`
 	Media            MediaConfig       `json:"media"`
+	PhotosDir        string            `json:"photosDir"`
+	WSBasePort       int               `json:"wsBasePort"` // WebSocket 通道基端口，最终端口=WSBasePort+channelNum
 }
 
 // Load 从AI_SERVER_CONFIG指定的文件读取配置，并应用部署环境变量覆盖。
@@ -59,6 +61,13 @@ func Load() (Config, error) {
 	applyString(&cfg.Media.ManageBase, "AI_MEDIA_MANAGE_BASE")
 	applyString(&cfg.Media.HTTPFLVBase, "AI_MEDIA_HTTP_FLV_BASE")
 	applyString(&cfg.Media.HLSBase, "AI_MEDIA_HLS_BASE")
+	applyString(&cfg.PhotosDir, "AI_PHOTOS_DIR")
+	if strings.TrimSpace(cfg.PhotosDir) == "" {
+		cfg.PhotosDir = "photos"
+	}
+	if cfg.WSBasePort == 0 {
+		cfg.WSBasePort = 82 // 与 mims 一致：wsPort = 82 + channelNum
+	}
 	if value := strings.TrimSpace(os.Getenv("AI_SERVER_PORT")); value != "" {
 		cfg.ServerPort, err = strconv.Atoi(value)
 		if err != nil {

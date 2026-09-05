@@ -1,0 +1,3 @@
+0	shell
+4431	shell/install.sh
+14662840	vms_server.tar.gz

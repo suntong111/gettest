@@ -1,7 +1,7 @@
 {
   "appName": "ai-server",
   "serverIp": "0.0.0.0",
-  "serverPort": 16634,
+  "serverPort": 16635,
   "requestTimeout": "20s",
   "algorithmMapping": {
     "区域入侵": "border",

@@ -1,0 +1,3 @@
+0	shell
+4554	shell/install.sh
+35582654	vdm_server.tar.gz

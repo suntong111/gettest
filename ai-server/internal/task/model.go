@@ -58,6 +58,7 @@ type Detail struct {
 type Device struct {
 	UUID         string
 	DeviceID     string
+	DeviceName   string
 	IP           string
 	Port         int
 	UserName     string
